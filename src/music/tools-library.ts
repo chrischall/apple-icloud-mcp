@@ -93,7 +93,7 @@ export function registerLibraryReadTools(server: McpServer, client: () => MusicC
     description:
       'List the playlists in your Apple Music library (alphabetical), or the contents of one playlist folder (folders and ' +
       'playlists). Each has its library id (p.…), name, description, canEdit, isPublic, hasCatalog, dateAdded and ' +
-      'lastModifiedDate. Paged. Needs APPLE_MUSIC_USER_TOKEN with an Apple Developer key, or web-player mode (APPLE_MUSIC_WEB_USER_TOKEN).',
+      'lastModifiedDate. Paged.',
     inputSchema: z.strictObject({
       folderId: z.string().min(1).max(140).optional().describe('List this folder\'s children instead ("root" or a folder id p.… from apple_music_list_folders).'),
       limit: limitParam(50, 100),
@@ -147,7 +147,7 @@ export function registerLibraryReadTools(server: McpServer, client: () => MusicC
       'Read one playlist — a library playlist (p.…) or a catalog playlist (pl.…) — with its tracks in order. Each track has ' +
       'its 1-based position, library id, catalogId, name, artist, album and duration. Paged (up to 300 per call), or ' +
       `allTracks for the whole list (up to ${MAX_TRACKS_READ}); a complete read returns a revision (for reorder/remove ` +
-      "tracks' expectedRevision). Library playlists need APPLE_MUSIC_USER_TOKEN or web-player mode.",
+      "tracks' expectedRevision).",
     inputSchema: z.strictObject({
       playlistId: z.string().min(1).max(140).describe('Library playlist id (p.…, from apple_music_list_playlists) or catalog playlist id (pl.…).'),
       limit: limitParam(100, 300).describe('Tracks to return (default 100, max 300).'),
@@ -236,8 +236,7 @@ export function registerLibraryReadTools(server: McpServer, client: () => MusicC
     description:
       'List the playlist folders in your Apple Music library: the top level, or the sub-folders of one folder. Each has its ' +
       'folder id (p.…, for apple_music_list_playlists folderId, apple_music_create_folder parentFolderId and ' +
-      'apple_music_move_playlist), name and dateAdded, plus how many playlists sit directly in the folder. Needs ' +
-      'APPLE_MUSIC_USER_TOKEN or web-player mode.',
+      'apple_music_move_playlist), name and dateAdded, plus how many playlists sit directly in the folder.',
     inputSchema: z.strictObject({
       folderId: z.string().min(1).max(140).optional().describe('List this folder\'s sub-folders (default "root", the top level).'),
     }),
@@ -281,7 +280,7 @@ export function registerLibraryReadTools(server: McpServer, client: () => MusicC
     description:
       'Search YOUR Apple Music library (not the whole catalog) by text for songs, albums, artists, playlists or music ' +
       'videos. Results are grouped by type with library ids (i.… songs, l.… albums, p.… playlists) and each group\'s ' +
-      'returned/hasMore/nextOffset. Up to 25 per type. Needs APPLE_MUSIC_USER_TOKEN or web-player mode.',
+      'returned/hasMore/nextOffset. Up to 25 per type.',
     inputSchema: z.strictObject({
       term: z.string().trim().min(1).max(200).describe('What to search for in your library.'),
       types: z.array(z.enum(LIBRARY_SEARCH_TYPES)).min(1).max(LIBRARY_SEARCH_TYPES.length).optional().describe('Kinds of items (default songs, albums, artists, playlists).'),
@@ -330,7 +329,7 @@ export function registerLibraryReadTools(server: McpServer, client: () => MusicC
     title: 'List your Apple Music library',
     description:
       'List what is in your Apple Music library: all songs, albums, artists or music videos (alphabetical, paged), or ' +
-      'recently-added items. Items carry library ids and, for songs, the catalogId. Needs APPLE_MUSIC_USER_TOKEN or web-player mode.',
+      'recently-added items. Items carry library ids and, for songs, the catalogId.',
     inputSchema: z.strictObject({
       kind: z.enum(LIBRARY_KINDS).describe('What to list.'),
       limit: limitParam(50, 100),
@@ -368,8 +367,7 @@ export function registerLibraryReadTools(server: McpServer, client: () => MusicC
     description:
       'Your recent Apple Music listening: recently-played (albums, playlists, stations), recently-played-tracks (songs), ' +
       'recent-stations, or heavy-rotation. Apple gives no play timestamps or counts here and pages recently-played 10 at a ' +
-      'time and tracks 30 at a time (this tool pages for you; only about the last 50 items are reachable). Needs ' +
-      'APPLE_MUSIC_USER_TOKEN or web-player mode.',
+      'time and tracks 30 at a time (this tool pages for you; only about the last 50 items are reachable).',
     inputSchema: z.strictObject({
       feed: z.enum(Object.keys(FEEDS) as [Feed, ...Feed[]]).describe('Which history list.'),
       limit: limitParam(10, 50),
@@ -406,7 +404,7 @@ export function registerLibraryReadTools(server: McpServer, client: () => MusicC
     title: 'Get your Apple Music recommendations',
     description:
       'Your personal Apple Music recommendations ("Made for You", "Recently Played" and similar groups), each with its title ' +
-      'and the albums, playlists or stations in it (catalog ids). Needs APPLE_MUSIC_USER_TOKEN or web-player mode.',
+      'and the albums, playlists or stations in it (catalog ids).',
     inputSchema: z.strictObject({
       limit: limitParam(10, 30).describe('Recommendation groups to return (default 10, max 30).'),
       offset: offsetParam,
@@ -459,7 +457,7 @@ export function registerLibraryReadTools(server: McpServer, client: () => MusicC
     title: 'Get your Apple Music Replay',
     description:
       'Apple Music Replay: your top songs, albums and artists for the latest Replay year, or for a given year (with play ' +
-      'counts where Apple provides them). Needs APPLE_MUSIC_USER_TOKEN or web-player mode; a specific year uses an ' +
+      'counts where Apple provides them). A specific year uses an ' +
       'undocumented Apple endpoint that works most reliably in web-player mode.',
     inputSchema: z.strictObject({
       year: z
@@ -539,7 +537,7 @@ export function registerLibraryReadTools(server: McpServer, client: () => MusicC
     title: 'Get your Apple Music ratings (love / dislike)',
     description:
       'Whether you have loved or disliked songs, albums, playlists, music videos or stations — catalog or library ids — ' +
-      'returning love, dislike or none per id. Needs APPLE_MUSIC_USER_TOKEN or web-player mode.',
+      'returning love, dislike or none per id.',
     inputSchema: z.strictObject({
       type: z.enum(RATING_TYPES).describe('What the ids are: catalog types (songs, albums, …) or library-* types for library ids.'),
       ids: z.array(z.string().min(1).max(140)).min(1).max(100).describe('Up to 100 ids of that type.'),

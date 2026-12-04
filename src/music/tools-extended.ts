@@ -44,7 +44,8 @@ import { PLAYLIST_WRITE_TTL_MS, trackRevision } from './write-log.js';
  * changed is refused rather than applied to a version nobody approved.
  */
 
-const WEB_ONLY = "Uses Apple's web-player API (unofficial; needs APPLE_MUSIC_WEB_USER_TOKEN).";
+/** Short tag: Apple's official API cannot do these, so they need web-player mode (the server instructions say how). */
+const WEB_ONLY = 'Web-player API only (unofficial).';
 const EDITABLE_TRACK_TYPES = new Set(['library-songs', 'library-music-videos']);
 const PREVIEW_ROWS = 10;
 /** How many affected tracks a preview names before it only counts the rest. */

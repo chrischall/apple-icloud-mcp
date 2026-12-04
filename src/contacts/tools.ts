@@ -172,8 +172,6 @@ const timeZoneParam = z
   .optional()
   .describe('IANA time zone for lastModified (default: DISPLAY_TZ).');
 
-const CREDS = 'Requires ICLOUD_USERNAME + ICLOUD_APP_PASSWORD (an app-specific password).';
-
 export const SEARCH_LIMIT_DEFAULT = 25;
 export const SEARCH_LIMIT_MAX = 200;
 const MAX_NEW_ENTRIES = 20;
@@ -465,7 +463,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
       'Search the user\'s iCloud Contacts (address book) by name, nickname, company, job title, email, or phone number ' +
       'digits — optionally only within one contact group. Omit query to list everyone. Returns the total number of matches ' +
       'and a page of rows sorted by name: id, name, organization, job title, emails and phones with labels. Use ' +
-      `apple_contacts_get with an id for addresses, birthday, note and entryIds. ${CREDS}`,
+      'apple_contacts_get with an id for addresses, birthday, note and entryIds.',
     inputSchema: z.strictObject({
       query: z
         .string()
@@ -545,7 +543,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
     description:
       'Get one iCloud contact in full by id (from apple_contacts_search): names, organization, job title, emails, phones, ' +
       'postal addresses and URLs — each with its label and an entryId that apple_contacts_update can target — birthday, ' +
-      `note, the contact groups it belongs to, whether it has a photo, and when it was last modified. ${CREDS}`,
+      'note, the contact groups it belongs to, whether it has a photo, and when it was last modified.',
     inputSchema: z.strictObject({ contactId: contactIdParam, timeZone: timeZoneParam }),
     annotations: ANNOTATIONS.read,
     handler: async (args) => {
@@ -570,7 +568,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
     title: 'List iCloud contact groups',
     description:
       'List the contact groups in iCloud Contacts (e.g. Family, Work): each group\'s id, name and member count. Pass a ' +
-      `group name to apple_contacts_search to list its members. ${CREDS}`,
+      'group name to apple_contacts_search to list its members.',
     inputSchema: z.strictObject({}),
     annotations: ANNOTATIONS.read,
     handler: async () => {
@@ -601,7 +599,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
       'Create a new contact in iCloud Contacts. Needs a givenName, familyName or organization; optional middleName, ' +
       'nickname, department, jobTitle, note, birthday (YYYY-MM-DD, or --MM-DD without a year), and lists of emails, phones, ' +
       'urls and postal addresses, each with an optional label (home, work, mobile, other or custom text). Returns the new ' +
-      `contact's id and details as re-read from iCloud (verified). ${CREDS} Available when APPLE_WRITE_MODE is additive or all.`,
+      "contact's id and details as re-read from iCloud (verified).",
     inputSchema: z.strictObject({
       ...scalarFields(1),
       emails: z.array(newValueSchema('email')).min(1).max(MAX_NEW_ENTRIES).optional().describe('Email addresses.'),
@@ -668,7 +666,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
       'department, jobTitle, note, birthday) replace the current value; "" clears it. emails/phones/urls/addresses take ' +
       'change objects {action: add|remove|replace} aimed at one entry by entryId (from apple_contacts_get) or current ' +
       'value; an absent target is a reported no-op listing what is there. The rest of the card is kept byte-for-byte. ' +
-      `Returns before/after, re-read to verify. ${CREDS} Needs APPLE_WRITE_MODE=all.`,
+      'Returns before/after, re-read to verify.',
     inputSchema: z.strictObject({
       contactId: contactIdParam,
       ...scalarFields(0),
@@ -774,7 +772,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
     title: 'Delete an iCloud contact',
     description:
       'Permanently delete one contact from iCloud Contacts (on every device) by id. The preview shows its name, ' +
-      `organization, emails and phones. ${CREDS} Needs APPLE_WRITE_MODE=all. ${CONFIRM_NOTE}`,
+      `organization, emails and phones. ${CONFIRM_NOTE}`,
     inputSchema: z.strictObject({ contactId: contactIdParam, confirmToken: confirmTokenParam }),
     annotations: ANNOTATIONS.remove,
     handler: async (args, ctx) => {

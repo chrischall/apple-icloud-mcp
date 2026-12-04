@@ -64,8 +64,7 @@ export function registerCatalogTools(server: McpServer, client: () => MusicClien
     description:
       "Search Apple Music's catalog by text for songs, albums, artists, playlists, music videos or stations. Results are " +
       'grouped by type, each group with its own returned/hasMore/nextOffset, and carry catalog ids other tools take (e.g. ' +
-      'to add songs to a playlist). Up to 25 per type per call. Needs an Apple Developer key (APPLE_TEAM_ID, APPLE_KEY_ID, ' +
-      'APPLE_PRIVATE_KEY) or web-player mode (APPLE_MUSIC_WEB_USER_TOKEN).',
+      'to add songs to a playlist). Up to 25 per type per call.',
     inputSchema: z.strictObject({
       term: z.string().trim().min(1).max(200).describe('What to search for, e.g. "bohemian rhapsody queen". Prefer "title artist" over "title - artist".'),
       types: z
@@ -124,7 +123,7 @@ export function registerCatalogTools(server: McpServer, client: () => MusicClien
     description:
       'Look up Apple Music catalog songs, albums, artists, playlists, music videos or stations by id — or songs/music videos ' +
       'by ISRC, albums by UPC. A single album or playlist also returns its track list (paged); a single artist can include ' +
-      'views such as top-songs or latest-release. Reports ids Apple did not return. Needs an Apple Developer key or web-player mode.',
+      'views such as top-songs or latest-release. Reports ids Apple did not return.',
     inputSchema: z.strictObject({
       type: z.enum(CATALOG_TYPES).describe('What the ids are.'),
       ids: z
@@ -247,7 +246,7 @@ export function registerCatalogTools(server: McpServer, client: () => MusicClien
     title: 'Get Apple Music charts',
     description:
       "Get Apple Music's top charts (most played songs, albums, playlists, music videos) for a storefront, optionally for one " +
-      'genre. Each chart has its own returned/hasMore/nextOffset and ranked items with catalog ids. Needs an Apple Developer key or web-player mode.',
+      'genre. Each chart has its own returned/hasMore/nextOffset and ranked items with catalog ids.',
     inputSchema: z.strictObject({
       types: z.array(z.enum(CHART_TYPES)).min(1).max(CHART_TYPES.length).optional().describe('Which charts (default songs, albums, playlists).'),
       genre: z.string().regex(/^\d{1,12}$/, 'a numeric genre id').optional().describe('Numeric genre id (e.g. 20 = Alternative, 21 = Rock) to chart one genre.'),

@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SERVER_INSTRUCTIONS } from '../src/instructions.js';
 
 // End-to-end boot guard: spawn the REAL built artifacts and confirm they answer
 // initialize + tools/list — what an MCP host (and fleet CI, with `env -i`)
@@ -19,7 +20,14 @@ beforeAll(() => {
   if (!existsSync(BUNDLE) || !existsSync(BIN)) execSync('npm run build', { cwd: ROOT, stdio: 'ignore' });
 }, 180_000);
 
-function listToolsViaStdio(entry: string, cwd: string, home: string): Promise<{ tools: string[]; stdout: string }> {
+interface BootResult {
+  tools: string[];
+  /** The `instructions` of the id-0 initialize result. */
+  instructions: unknown;
+  stdout: string;
+}
+
+function listToolsViaStdio(entry: string, cwd: string, home: string): Promise<BootResult> {
   return new Promise((resolve, reject) => {
     // A near-empty environment: no Apple credentials at all.
     const child = spawn(process.execPath, [entry], {
@@ -29,6 +37,7 @@ function listToolsViaStdio(entry: string, cwd: string, home: string): Promise<{ 
     });
     let out = '';
     let err = '';
+    let instructions: unknown;
     const timer = setTimeout(() => {
       child.kill('SIGKILL');
       reject(new Error(`timed out; stderr:\n${err}`));
@@ -36,16 +45,17 @@ function listToolsViaStdio(entry: string, cwd: string, home: string): Promise<{ 
     child.stdout.on('data', (d: Buffer) => {
       out += d.toString();
       for (const line of out.split('\n')) {
-        let msg: { id?: number; result?: { tools?: { name: string }[] } };
+        let msg: { id?: number; result?: { tools?: { name: string }[]; instructions?: unknown } };
         try {
           msg = JSON.parse(line.trim()) as typeof msg;
         } catch {
           continue;
         }
+        if (msg.id === 0 && msg.result) instructions = msg.result.instructions;
         if (msg.id === 1 && msg.result) {
           clearTimeout(timer);
           child.kill('SIGKILL');
-          resolve({ tools: (msg.result.tools ?? []).map((t) => t.name), stdout: out });
+          resolve({ tools: (msg.result.tools ?? []).map((t) => t.name), instructions, stdout: out });
           return;
         }
       }
@@ -84,8 +94,9 @@ describe('server boot (built artifacts)', () => {
     const dir = mkdtempSync(join(tmpdir(), 'apple-icloud-mcp-bundle-'));
     try {
       copyFileSync(BUNDLE, join(dir, 'bundle.js'));
-      const { tools, stdout } = await listToolsViaStdio(join(dir, 'bundle.js'), dir, dir);
+      const { tools, instructions, stdout } = await listToolsViaStdio(join(dir, 'bundle.js'), dir, dir);
       expect(tools.length).toBeGreaterThanOrEqual(MIN_TOOLS);
+      expect(instructions).toBe(SERVER_INSTRUCTIONS);
       expect(tools).toContain('apple_healthcheck');
       expect(tools).toContain('apple_music_create_playlist');
       assertOnlyJsonOnStdout(stdout);
@@ -97,8 +108,9 @@ describe('server boot (built artifacts)', () => {
   it('the npm bin (dist/index.js) boots with no credentials', async () => {
     const home = mkdtempSync(join(tmpdir(), 'apple-icloud-mcp-home-'));
     try {
-      const { tools, stdout } = await listToolsViaStdio(BIN, ROOT, home);
+      const { tools, instructions, stdout } = await listToolsViaStdio(BIN, ROOT, home);
       expect(tools.length).toBeGreaterThanOrEqual(MIN_TOOLS);
+      expect(instructions).toBe(SERVER_INSTRUCTIONS);
       assertOnlyJsonOnStdout(stdout);
     } finally {
       rmSync(home, { recursive: true, force: true });

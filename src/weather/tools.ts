@@ -138,8 +138,7 @@ export function registerWeatherTools(server: McpServer, deps: WeatherDeps = {}):
       '(up to 10 days), next-hour rain, severe-weather alerts (need countryCode). Returns temperature, feels-like, ' +
       'rain/snow chance and amount, wind, humidity, UV, sunrise/sunset. Takes latitude/longitude — use ' +
       "apple_maps_geocode first to turn a place name into coordinates. Days roll over in timeZone: pass the place's " +
-      'own zone when it differs from yours. Needs APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY ' +
-      'and APPLE_WEATHERKIT_SERVICE_ID. Show the returned attribution with the data.',
+      'own zone when it differs from yours. Show the returned attribution with the data.',
     inputSchema: z.strictObject({
       latitude: z.number().min(-90).max(90).describe('Latitude in decimal degrees, -90 to 90 (e.g. 40.7128).'),
       longitude: z.number().min(-180).max(180).describe('Longitude in decimal degrees, -180 to 180 (e.g. -74.006).'),
@@ -364,7 +363,7 @@ export function registerWeatherTools(server: McpServer, deps: WeatherDeps = {}):
       "Get one severe-weather alert's full official text from Apple Weather (WeatherKit), unmodified, by its id (the " +
       'alerts[].id from apple_weather_get called with countryCode). Returns the issuing agency (source), severity, ' +
       'effective/expiry times, detailsUrl and the messages verbatim. Apple serves an alert only while it is active; an ' +
-      'expired one is NOT_FOUND. Needs APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY and APPLE_WEATHERKIT_SERVICE_ID.',
+      'expired one is NOT_FOUND.',
     inputSchema: z.strictObject({
       alertId: z
         .string()

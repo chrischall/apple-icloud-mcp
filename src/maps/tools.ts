@@ -89,10 +89,6 @@ const PLACE_ERROR_MEANING: Record<string, string> = {
   FAILED_INTERNAL_ERROR: 'Apple had an internal error for this id — retry it',
 };
 
-const KEY_NOTE =
-  'Needs an Apple Developer key with MapKit JS enabled: APPLE_TEAM_ID + APPLE_KEY_ID + APPLE_PRIVATE_KEY ' +
-  '(or APPLE_MAPS_KEY_ID / APPLE_MAPS_PRIVATE_KEY).';
-
 /** Snapshot limits (Apple docs: width/height 50–640, zoom 3–20, scale 1–3). */
 const SNAPSHOT_MIN_PX = 50;
 const SNAPSHOT_MAX_PX = 640;
@@ -361,8 +357,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
       'Turn an address or place name into coordinates with Apple Maps (geocoding). Returns matching places with ' +
       'latitude/longitude, a one-line address, country code and a place id (for apple_maps_lookup_place). Use it ' +
       'first when a tool needs coordinates (apple_maps_etas, apple_weather_get). Optional: limit to countries, bias ' +
-      'toward a nearby point, response language. ' +
-      KEY_NOTE,
+      'toward a nearby point, response language.',
     inputSchema: z.strictObject({
       address: z.string().min(1).max(500).describe('The address or place name, e.g. "1 Apple Park Way, Cupertino, CA" or "Eiffel Tower".'),
       limitToCountries: countriesParam,
@@ -400,8 +395,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
     title: 'Find the address at coordinates (Apple Maps)',
     description:
       'Find the street address at a latitude/longitude with Apple Maps (reverse geocoding) — e.g. "where is ' +
-      '37.33,-122.01?". Returns the place(s) at that point: one-line address, name, country code and place id. ' +
-      KEY_NOTE,
+      '37.33,-122.01?". Returns the place(s) at that point: one-line address, name, country code and place id.',
     inputSchema: z.strictObject({
       latitude: latitudeParam.describe('Latitude, -90 to 90.'),
       longitude: longitudeParam.describe('Longitude, -180 to 180.'),
@@ -436,8 +430,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
       'Search Apple Maps for places: businesses, points of interest, addresses, landmarks (e.g. "coffee", "EV ' +
       'charger", "Golden Gate Bridge"). Bias toward a point with near; filter by Apple POI category (Restaurant, ' +
       'Cafe, GasStation, EVCharger, Hotel, Parking, Pharmacy…), result type or country. Returns places (name, ' +
-      'category, coordinates, address, phone, website, place id) and nextPageToken for the next page. ' +
-      KEY_NOTE,
+      'category, coordinates, address, phone, website, place id) and nextPageToken for the next page.',
     inputSchema: z.strictObject({
       query: z.string().min(1).max(500).describe('What to search for, e.g. "pizza", "Louvre", "hardware store".'),
       near: nearParam,
@@ -544,8 +537,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
       'Driving, walking or cycling directions between two places with Apple Maps (addresses or "lat,lng"). ' +
       'Traffic-aware travel time for now or a given departure/arrival time. Returns each route\'s distance (mi and km), ' +
       'duration, tolls, estimated arrival (or leave-by time) and turn-by-turn steps; view "full" adds route geometry. ' +
-      'Options: avoid tolls (a preference, not a guarantee), alternate routes. ' +
-      KEY_NOTE,
+      'Options: avoid tolls (a preference, not a guarantee), alternate routes.',
     inputSchema: z.strictObject({
       origin: z.string().min(1).max(500).describe('Start: an address, a place name, or "latitude,longitude".'),
       destination: z.string().min(1).max(500).describe('End: an address, a place name, or "latitude,longitude".'),
@@ -627,8 +619,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
       'Travel time and distance from one point to up to 10 destinations at once with Apple Maps — driving with live ' +
       'traffic, transit, walking or cycling (e.g. "which of these stores is closest by car?"). Coordinates only ' +
       '("lat,lng"): geocode addresses first with apple_maps_geocode. Returns per destination: distance, travel time ' +
-      'with and without traffic, and estimated arrival. ' +
-      KEY_NOTE,
+      'with and without traffic, and estimated arrival.',
     inputSchema: z.strictObject({
       origin: z.string().min(1).max(100).describe('Start point as "latitude,longitude".'),
       destinations: z
@@ -712,8 +703,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
     description:
       'Look up Apple Maps places by place id — the id field from apple_maps_search, apple_maps_geocode or ' +
       'apple_maps_reverse_geocode results — 1 to 50 at once. Returns each place\'s name, category, coordinates, ' +
-      'address, phone and website; ids Apple could not resolve are listed with the reason. ' +
-      KEY_NOTE,
+      'address, phone and website; ids Apple could not resolve are listed with the reason.',
     inputSchema: z.strictObject({
       placeIds: z.array(z.string().min(1).max(256)).min(1).max(50).describe('1–50 Apple Maps place ids.'),
       lang: langParam,
@@ -781,8 +771,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
       'Make a signed link to a static Apple Maps image (PNG): centred on an address or "lat,lng", and/or with pins ' +
       '(each with an optional label, colour and one-character glyph; the map fits the pins when no center is given). ' +
       'Choose zoom, size (up to 640x640), scale, map type (standard, hybrid, satellite, mutedStandard) and light/dark. ' +
-      'Returns the URL only — nothing is downloaded; the link can be made to expire. Uses the same Apple Developer ' +
-      'key (MapKit JS): APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY.',
+      'Returns the URL only — nothing is downloaded; the link can be made to expire.',
     inputSchema: z.strictObject({
       center: z
         .string()

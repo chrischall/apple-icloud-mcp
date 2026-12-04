@@ -27,11 +27,12 @@ if (process.argv[2] === 'doctor') {
   process.exit(await runDoctor(process.argv.slice(3), HEALTH_PROBES));
 }
 
-const { REGISTRARS } = await import('./registry.js');
+const [{ REGISTRARS }, { SERVER_INSTRUCTIONS }] = await Promise.all([import('./registry.js'), import('./instructions.js')]);
 
 await runMcp({
   name: 'apple-icloud-mcp',
   version: VERSION,
   tools: [...REGISTRARS],
+  instructions: SERVER_INSTRUCTIONS,
   banner: '[apple-icloud-mcp] This project was developed and is maintained by AI (Claude Code). Use at your own discretion.',
 });

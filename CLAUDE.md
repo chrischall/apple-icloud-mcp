@@ -26,7 +26,8 @@ npx apple-icloud-mcp doctor [service…] [--json]   # apple_healthcheck from a t
 
 ```
 src/
-  index.ts          entry: .env, `music-auth` / `doctor` CLI dispatch, runMcp(REGISTRARS)
+  index.ts          entry: .env, `music-auth` / `doctor` CLI dispatch, runMcp(REGISTRARS, SERVER_INSTRUCTIONS)
+  instructions.ts   SERVER_INSTRUCTIONS: MCP instructions sent at initialize — per-service env vars + cross-tool workflows
   doctor.ts         `doctor` CLI: healthReport() (shared with apple_healthcheck) rendered for a terminal
   registry.ts       REGISTRARS + HEALTH_PROBES — the single list the server AND tests/manifest-roster use
   version.ts        VERSION (x-release-please-version)
@@ -94,6 +95,9 @@ answer whats-new/due/on and be a read.
   same target+revision+payload+preview (an explicit `binding` — mcp-utils' default binds the args only, so an accepted
   "remove position 1" once removed whichever song sat there on the retry). Never a boolean `confirm` (CI lint).
 - **Annotate every tool** from `ANNOTATIONS` (an unannotated tool is published as destructive).
+- **Setup prerequisites live in `src/instructions.ts`, not in descriptions.** No credential env var in a tool
+  description (`tests/instructions.test.ts`); an unconfigured call's `ConfigError` names what is missing. Only the
+  web-only Music tools keep a short `Web-player API only (unofficial).` tag. Keep it under 1,800 chars.
 - stdout is JSON-RPC: `console.error` only. imapflow's default logger writes to stdout — always `logger: false`.
 
 ## Service notes (the things that bit, or would have)
