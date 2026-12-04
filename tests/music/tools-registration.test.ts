@@ -102,7 +102,7 @@ describe('registration', () => {
       else expect(d.includes(CONFIRM_NOTE), name).toBe(false);
     }
     for (const name of ['apple_music_update_playlist', 'apple_music_move_playlist', 'apple_music_remove_favorites', ...GATED]) {
-      expect(tools.get(name)!.cfg.description).toMatch(/web-player API \(unofficial/);
+      expect(tools.get(name)!.cfg.description).toContain('Web-player API only (unofficial).');
     }
   });
 

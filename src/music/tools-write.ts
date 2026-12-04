@@ -120,8 +120,7 @@ export function registerLibraryWriteTools(server: McpServer, client: () => Music
     description:
       'Create a new playlist in your Apple Music library, optionally with tracks (up to 500 catalog or library song ids; ' +
       'added 100 at a time), a description, a folder and public visibility (not in APPLE_WRITE_MODE=additive). Returns ' +
-      'the new playlist id (p.…) and checks it by re-reading (Apple can take a few seconds to show it). Needs ' +
-      'APPLE_MUSIC_USER_TOKEN or web-player mode.',
+      'the new playlist id (p.…) and checks it by re-reading (Apple can take a few seconds to show it).',
     inputSchema: z.strictObject({
       name: z.string().trim().min(1).max(200).describe('Playlist name.'),
       description: z.string().max(1000).optional().describe('Playlist description.'),
@@ -226,8 +225,7 @@ export function registerLibraryWriteTools(server: McpServer, client: () => Music
     description:
       'Append songs (up to 500 catalog or library ids) to the end of one of your library playlists. By default skips songs ' +
       'already in the playlist (matched by catalog id; refused while Apple does not show your last change to it yet). ' +
-      'Refuses playlists you cannot edit (Apple-curated or collaborative). Verifies the new tracks show. Needs ' +
-      'APPLE_MUSIC_USER_TOKEN or web-player mode.',
+      'Refuses playlists you cannot edit (Apple-curated or collaborative). Verifies the new tracks show.',
     inputSchema: z.strictObject({
       playlistId: z.string().min(1).max(140).describe('Library playlist id (p.…) from apple_music_list_playlists.'),
       tracks: z.array(trackRefSchema).min(1).max(500).describe('Songs to append, in order (up to 500).'),
@@ -344,7 +342,7 @@ export function registerLibraryWriteTools(server: McpServer, client: () => Music
     title: 'Create an Apple Music playlist folder',
     description:
       'Create a playlist folder in your Apple Music library, at the top level or inside another folder. Returns the new ' +
-      'folder id (p.…) for apple_music_create_playlist / apple_music_move_playlist. Needs APPLE_MUSIC_USER_TOKEN or web-player mode.',
+      'folder id (p.…) for apple_music_create_playlist / apple_music_move_playlist.',
     inputSchema: z.strictObject({
       name: z.string().trim().min(1).max(200).describe('Folder name.'),
       parentFolderId: z.string().min(1).max(140).optional().describe('Create it inside this folder (p.…; default "root", the top level).'),
@@ -397,7 +395,7 @@ export function registerLibraryWriteTools(server: McpServer, client: () => Music
     description:
       'Add catalog songs, albums, playlists or music videos to your Apple Music library by catalog id (up to 100 per type). ' +
       'Apple answers only "accepted": it silently ignores ids it cannot add and new items can take a while to appear, so ' +
-      'check later with apple_music_search_library. Needs APPLE_MUSIC_USER_TOKEN or web-player mode.',
+      'check later with apple_music_search_library.',
     inputSchema: z.strictObject(typedIdsSchema(LIBRARY_FIELDS)),
     annotations: ANNOTATIONS.additive,
     handler: async (args) => {
@@ -428,7 +426,7 @@ export function registerLibraryWriteTools(server: McpServer, client: () => Music
     description:
       'Mark catalog songs, albums, playlists, artists or music videos as favorites (the star in Apple Music; favorite songs ' +
       'go to your Favorite Songs playlist), by catalog id, up to 100 per type. Apple answers only "accepted" and silently ' +
-      'ignores ids it cannot favorite. Needs APPLE_MUSIC_USER_TOKEN or web-player mode.',
+      'ignores ids it cannot favorite.',
     inputSchema: z.strictObject(typedIdsSchema(FAVORITE_FIELDS)),
     annotations: ANNOTATIONS.additive,
     handler: async (args) => {
@@ -456,7 +454,7 @@ export function registerLibraryWriteTools(server: McpServer, client: () => Music
     description:
       'Set your rating on a song, album, playlist, music video or station (catalog or library id): love, dislike, or none ' +
       'to clear it. Always sends the rating (Apple\'s reads can lag its writes); returns the previous rating as read and ' +
-      'verifies the new one. Needs APPLE_MUSIC_USER_TOKEN or web-player mode.',
+      'verifies the new one.',
     inputSchema: z.strictObject({
       type: z.enum(RATING_TYPES).describe('What the id is: catalog types (songs, albums, …) or library-* types for library ids.'),
       id: z.string().min(1).max(140).describe('The item id.'),

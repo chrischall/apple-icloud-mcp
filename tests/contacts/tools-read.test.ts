@@ -61,7 +61,8 @@ describe('registration', () => {
     expect(fetch).not.toHaveBeenCalled();
     for (const [name, t] of tools) {
       expect(t.cfg.description.length, name).toBeLessThanOrEqual(700);
-      expect(t.cfg.description, name).toContain('ICLOUD_');
+      // The iCloud credential setup is stated once, in the server instructions (src/instructions.ts).
+      expect(t.cfg.description, name).not.toContain('ICLOUD_');
       expect(t.cfg.inputSchema.safeParse({ bogus: 1 }).success, `${name} must refuse unknown keys`).toBe(false);
     }
     expect(tools.get('apple_contacts_search')!.cfg.annotations).toMatchObject({ readOnlyHint: true });

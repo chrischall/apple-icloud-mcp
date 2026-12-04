@@ -284,8 +284,6 @@ async function receivedWithin(client: ImapClientLike, uids: readonly number[], s
 export function registerMailTools(server: McpServer, deps: MailDeps = {}): void {
   const createImap = (): CreateImapClient => deps.createImapClient ?? defaultCreateImapClient;
   const createSmtp = (): CreateSmtpTransport => deps.createSmtpTransport ?? ((o) => createSmtpTransport(o));
-  const PREREQ = 'Needs ICLOUD_USERNAME + ICLOUD_APP_PASSWORD (app-specific password), and ICLOUD_MAIL_ADDRESS unless the Apple ID is an @icloud.com/@me.com/@mac.com address.';
-
   // 1. list mailboxes -------------------------------------------------------
   defineTool(server, {
     name: 'apple_mail_list_mailboxes',
@@ -295,8 +293,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
     title: 'List iCloud Mail mailboxes',
     description:
       'List the iCloud Mail mailboxes (folders): path, name, special use (inbox, sent, drafts, trash, junk, archive) and, ' +
-      'by default, message and unread counts. Use the path (or an alias) as `mailbox` in the other apple_mail_* tools. ' +
-      PREREQ,
+      'by default, message and unread counts. Use the path (or an alias) as `mailbox` in the other apple_mail_* tools.',
     inputSchema: z.strictObject({
       counts: z
         .boolean()
@@ -375,8 +372,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
       'Search emails in one iCloud Mail mailbox (default INBOX) by sender, recipient, subject, full text, received date range, ' +
       'unread and flagged state. Returns newest first with paging (total, nextOffset) and, per message: uid, date, from, ' +
       'replyTo (when it differs from from; confirm which to answer), to, cc, subject, seen, flagged, hasAttachments, ' +
-      'size. Criteria combine with AND. Reading results never marks mail read. Use the uid with apple_mail_get_message. ' +
-      PREREQ,
+      'size. Criteria combine with AND. Reading results never marks mail read. Use the uid with apple_mail_get_message.',
     inputSchema: z.strictObject({
       mailbox: mailboxParam.optional(),
       from: searchTextParam('Sender contains this text (name or address).'),
@@ -517,8 +513,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
       'Read one iCloud Mail message by uid (from apple_mail_search): headers (from, to, cc, reply-to, date, subject, ' +
       'message-id), the body as plain text (HTML converted to readable text when there is no text part), a truncated ' +
       'flag, and attachment names/types/sizes (no attachment contents). Never marks the message read; to do that, use ' +
-      'apple_mail_update_flags with seen:true. ' +
-      PREREQ,
+      'apple_mail_update_flags with seen:true.',
     inputSchema: z.strictObject({
       mailbox: mailboxParam.optional().describe('Mailbox holding the message (default inbox); path or alias.'),
       uid: uidParam.describe('The message UID from apple_mail_search.'),
@@ -617,7 +612,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
     description:
       'Download one attachment from an iCloud Mail message as an embedded binary resource. Use the 1-based index ' +
       'shown by apple_mail_get_message. Reads the message without marking it read. Defaults to a 10 MiB attachment ' +
-      `limit (maximum ${MAX_ATTACHMENT_BYTES / (1024 * 1024)} MiB). ${PREREQ}`,
+      `limit (maximum ${MAX_ATTACHMENT_BYTES / (1024 * 1024)} MiB).`,
     inputSchema: z.strictObject({
       mailbox: mailboxParam.optional().describe('Mailbox holding the message (default inbox); path or alias.'),
       uid: uidParam.describe('The message UID from apple_mail_search.'),
@@ -712,7 +707,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
       'Send an email from your iCloud address (to/cc/bcc, subject, text or Markdown body; no attachments). ' +
       `Body ≤ ${MAX_BODY_CHARS.toLocaleString('en-US')} chars, all shown for confirmation. ` +
       'inReplyTo {mailbox, uid} threads a reply ("Re:" subject; quoteOriginal quotes it), warning if the original\'s ' +
-      'Reply-To is not a recipient. Saved to Sent. Needs ICLOUD_USERNAME + ICLOUD_APP_PASSWORD. ' +
+      'Reply-To is not a recipient. Saved to Sent. ' +
       CONFIRM_NOTE,
     inputSchema: z.strictObject({
       to: addressListParam('Recipients (1–100 across to, cc and bcc).', 1),
@@ -949,8 +944,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
     description:
       'Mark iCloud Mail messages read or unread, and flag or unflag them, by uid (1–100 uids from apple_mail_search, one ' +
       'mailbox). Only messages not already in the requested state are changed; the result is re-read to verify and lists ' +
-      'each message\'s state and any uids that were not found. ' +
-      PREREQ,
+      'each message\'s state and any uids that were not found.',
     inputSchema: z.strictObject({
       mailbox: mailboxParam.optional().describe('Mailbox holding the messages (default inbox); path or alias.'),
       uids: uidsParam,
@@ -1060,8 +1054,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
     description:
       'Move iCloud Mail messages (1–100 uids from apple_mail_search, one mailbox) to another mailbox: a path from ' +
       'apple_mail_list_mailboxes or an alias (inbox, archive, trash, junk, sent, drafts). Moving to trash is recoverable ' +
-      'from Deleted Messages. Returns the new uids and verifies the messages left the source. ' +
-      PREREQ,
+      'from Deleted Messages. Returns the new uids and verifies the messages left the source.',
     inputSchema: z.strictObject({
       mailbox: mailboxParam.optional().describe('Mailbox the messages are in now (default inbox); path or alias.'),
       uids: uidsParam,

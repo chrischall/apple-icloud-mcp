@@ -18,11 +18,14 @@ MPL-2.0 is a file-level license: it covers ical.js's own files and does not exte
 
 ## Packages
 
-88 packages.
+95 packages.
 
 | Package | Version | License | Source |
 |---|---|---|---|
-| @chrischall/mcp-utils | 3.8.0 | MIT | https://github.com/chrischall/mcp-utils |
+| @chrischall/mcp-utils | 3.11.0 | MIT | https://github.com/chrischall/mcp-utils |
+| @emnapi/core | 2.0.0-beta.2 | MIT | — |
+| @emnapi/runtime | 2.0.0-beta.2 | MIT | — |
+| @emnapi/wasi-threads | 2.2.0 | MIT | — |
 | @esbuild/aix-ppc64 | 0.28.2 | MIT | — |
 | @esbuild/android-arm | 0.28.2 | MIT | — |
 | @esbuild/android-arm64 | 0.28.2 | MIT | — |
@@ -51,35 +54,38 @@ MPL-2.0 is a file-level license: it covers ical.js's own files and does not exte
 | @esbuild/win32-x64 | 0.28.2 | MIT | — |
 | @modelcontextprotocol/core | 2.4.0 | Apache-2.0 | https://github.com/modelcontextprotocol/typescript-sdk |
 | @modelcontextprotocol/server | 2.4.0 | Apache-2.0 | https://github.com/modelcontextprotocol/typescript-sdk |
+| @napi-rs/wasm-runtime | 1.2.6 | MIT | — |
 | @pinojs/redact | 0.4.0 | MIT | https://github.com/pinojs/redact |
-| @rolldown/binding-android-arm-eabi | 1.2.16 | MIT | — |
-| @rolldown/binding-android-arm64 | 1.2.16 | MIT | — |
-| @rolldown/binding-darwin-arm64 | 1.2.16 | MIT | https://github.com/rolldown/rolldown |
-| @rolldown/binding-darwin-x64 | 1.2.16 | MIT | — |
-| @rolldown/binding-freebsd-x64 | 1.2.16 | MIT | — |
-| @rolldown/binding-linux-arm-gnueabihf | 1.2.16 | MIT | — |
-| @rolldown/binding-linux-arm64-gnu | 1.2.16 | MIT | — |
-| @rolldown/binding-linux-arm64-musl | 1.2.16 | MIT | — |
-| @rolldown/binding-linux-ppc64-gnu | 1.2.16 | MIT | — |
-| @rolldown/binding-linux-s390x-gnu | 1.2.16 | MIT | — |
-| @rolldown/binding-linux-x64-gnu | 1.2.16 | MIT | — |
-| @rolldown/binding-linux-x64-musl | 1.2.16 | MIT | — |
-| @rolldown/binding-openharmony-arm64 | 1.2.16 | MIT | — |
-| @rolldown/binding-win32-arm64-msvc | 1.2.16 | MIT | — |
-| @rolldown/binding-win32-x64-msvc | 1.2.16 | MIT | — |
+| @rolldown/binding-android-arm-eabi | 1.2.19 | MIT | — |
+| @rolldown/binding-android-arm64 | 1.2.19 | MIT | — |
+| @rolldown/binding-darwin-arm64 | 1.2.19 | MIT | https://github.com/rolldown/rolldown |
+| @rolldown/binding-darwin-x64 | 1.2.19 | MIT | — |
+| @rolldown/binding-freebsd-x64 | 1.2.19 | MIT | — |
+| @rolldown/binding-linux-arm-gnueabihf | 1.2.19 | MIT | — |
+| @rolldown/binding-linux-arm64-gnu | 1.2.19 | MIT | — |
+| @rolldown/binding-linux-arm64-musl | 1.2.19 | MIT | — |
+| @rolldown/binding-linux-ppc64-gnu | 1.2.19 | MIT | — |
+| @rolldown/binding-linux-s390x-gnu | 1.2.19 | MIT | — |
+| @rolldown/binding-linux-x64-gnu | 1.2.19 | MIT | — |
+| @rolldown/binding-linux-x64-musl | 1.2.19 | MIT | — |
+| @rolldown/binding-openharmony-arm64 | 1.2.19 | MIT | — |
+| @rolldown/binding-wasm32-wasi | 1.2.19 | MIT | — |
+| @rolldown/binding-win32-arm64-msvc | 1.2.19 | MIT | — |
+| @rolldown/binding-win32-x64-msvc | 1.2.19 | MIT | — |
+| @tybys/wasm-util | 0.10.5 | MIT | — |
 | @xmldom/xmldom | 0.9.12 | MIT | https://github.com/xmldom/xmldom |
-| @zone-eu/mailsplit | 5.4.30 | (MIT OR EUPL-1.1+) | https://github.com/zone-eu/mailsplit |
+| @zone-eu/mailsplit | 5.4.31 | (MIT OR EUPL-1.1+) | https://github.com/zone-eu/mailsplit |
 | atomic-sleep | 1.0.0 | MIT | https://github.com/davidmarkclements/atomic-sleep |
-| dotenv | 18.0.9 | BSD-2-Clause | https://github.com/motdotla/dotenv |
+| dotenv | 18.0.10 | BSD-2-Clause | https://github.com/motdotla/dotenv |
 | encoding-japanese | 2.5.0 | MIT | https://github.com/polygonplanet/encoding.js |
 | fsevents | 2.3.3 | MIT | https://github.com/fsevents/fsevents |
 | ical.js | 2.2.1 | MPL-2.0 | https://github.com/kewisch/ical.js |
 | iconv-lite | 0.7.3 | MIT | https://github.com/pillarjs/iconv-lite |
-| imapflow | 2.10.2 | MIT | https://github.com/postalsys/imapflow |
-| ip-address | 10.7.2 | MIT | https://github.com/beaugunderson/ip-address |
+| imapflow | 2.12.2 | MIT | https://github.com/postalsys/imapflow |
+| ip-address | 10.7.6 | MIT | https://github.com/beaugunderson/ip-address |
 | libbase64 | 1.4.1 | MIT | https://github.com/nodemailer/libbase64 |
-| libmime | 5.6.4 | MIT | https://github.com/nodemailer/libmime |
-| libqp | 3.0.1 | MIT | https://github.com/nodemailer/libqp |
+| libmime | 5.6.5 | MIT | https://github.com/nodemailer/libmime |
+| libqp | 3.0.2 | MIT | https://github.com/nodemailer/libqp |
 | lightningcss-android-arm64 | 1.33.0 | MPL-2.0 | — |
 | lightningcss-darwin-arm64 | 1.33.0 | MPL-2.0 | https://github.com/parcel-bundler/lightningcss |
 | lightningcss-darwin-x64 | 1.33.0 | MPL-2.0 | — |
@@ -91,12 +97,12 @@ MPL-2.0 is a file-level license: it covers ical.js's own files and does not exte
 | lightningcss-linux-x64-musl | 1.33.0 | MPL-2.0 | — |
 | lightningcss-win32-arm64-msvc | 1.33.0 | MPL-2.0 | — |
 | lightningcss-win32-x64-msvc | 1.33.0 | MPL-2.0 | — |
-| nodemailer | 10.3.1 | MIT-0 | https://github.com/nodemailer/nodemailer |
+| nodemailer | 10.6.1 | MIT-0 | https://github.com/nodemailer/nodemailer |
 | on-exit-leak-free | 2.1.2 | MIT | https://github.com/mcollina/on-exit-or-gc |
 | pino | 10.3.1 | MIT | https://github.com/pinojs/pino |
 | pino-abstract-transport | 3.0.0 | MIT | https://github.com/pinojs/pino-abstract-transport |
 | pino-std-serializers | 7.1.0 | MIT | https://github.com/pinojs/pino-std-serializers |
-| postal-mime | 4.2.0 | MIT-0 | https://github.com/postalsys/postal-mime |
+| postal-mime | 4.2.1 | MIT-0 | https://github.com/postalsys/postal-mime |
 | process-warning | 5.1.0 | MIT | https://github.com/fastify/process-warning |
 | quick-format-unescaped | 4.0.4 | MIT | https://github.com/davidmarkclements/quick-format |
 | real-require | 0.2.0 | MIT | https://github.com/pinojs/real-require |
@@ -104,16 +110,17 @@ MPL-2.0 is a file-level license: it covers ical.js's own files and does not exte
 | safe-stable-stringify | 2.5.0 | MIT | https://github.com/BridgeAR/safe-stable-stringify |
 | safer-buffer | 2.1.2 | MIT | https://github.com/ChALkeR/safer-buffer |
 | smart-buffer | 4.2.0 | MIT | https://github.com/JoshGlazebrook/smart-buffer |
-| socks | 2.8.10 | MIT | https://github.com/JoshGlazebrook/socks |
+| socks | 2.8.11 | MIT | https://github.com/JoshGlazebrook/socks |
 | sonic-boom | 4.2.1 | MIT | https://github.com/pinojs/sonic-boom |
 | split2 | 4.2.0 | ISC | https://github.com/mcollina/split2 |
 | thread-stream | 4.2.0 | MIT | https://github.com/mcollina/thread-stream |
-| timezones-ical-library | 2.4.0 | Apache-2.0 | https://github.com/add2cal/timezones-ical-library |
+| timezones-ical-library | 3.0.0 | Apache-2.0 | https://github.com/add2cal/timezones-ical-library |
+| tslib | 2.9.1 | 0BSD | — |
 | zod | 4.6.7 | MIT | https://github.com/colinhacks/zod |
 
 ## License and notice texts
 
-### @chrischall/mcp-utils@3.8.0
+### @chrischall/mcp-utils@3.11.0
 
 - License: MIT
 - Source: https://github.com/chrischall/mcp-utils
@@ -143,6 +150,24 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+### @emnapi/core@2.0.0-beta.2
+
+- License: MIT
+
+_An optional dependency that was not installed where this file was generated; see its package on npm._
+
+### @emnapi/runtime@2.0.0-beta.2
+
+- License: MIT
+
+_An optional dependency that was not installed where this file was generated; see its package on npm._
+
+### @emnapi/wasi-threads@2.2.0
+
+- License: MIT
+
+_An optional dependency that was not installed where this file was generated; see its package on npm._
 
 ### @esbuild/aix-ppc64@0.28.2
 
@@ -753,6 +778,12 @@ CC-BY-4.0. See https://creativecommons.org/licenses/by/4.0/legalcode for
 the full license text.
 ```
 
+### @napi-rs/wasm-runtime@1.2.6
+
+- License: MIT
+
+_An optional dependency that was not installed where this file was generated; see its package on npm._
+
 ### @pinojs/redact@0.4.0
 
 - License: MIT
@@ -784,92 +815,104 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @rolldown/binding-android-arm-eabi@1.2.16
+### @rolldown/binding-android-arm-eabi@1.2.19
 
 - License: MIT
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @rolldown/binding-android-arm64@1.2.16
+### @rolldown/binding-android-arm64@1.2.19
 
 - License: MIT
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @rolldown/binding-darwin-arm64@1.2.16
+### @rolldown/binding-darwin-arm64@1.2.19
 
 - License: MIT
 - Source: https://github.com/rolldown/rolldown
 
 _This package ships no license file; its package.json declares MIT._
 
-### @rolldown/binding-darwin-x64@1.2.16
+### @rolldown/binding-darwin-x64@1.2.19
 
 - License: MIT
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @rolldown/binding-freebsd-x64@1.2.16
+### @rolldown/binding-freebsd-x64@1.2.19
 
 - License: MIT
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @rolldown/binding-linux-arm-gnueabihf@1.2.16
+### @rolldown/binding-linux-arm-gnueabihf@1.2.19
 
 - License: MIT
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @rolldown/binding-linux-arm64-gnu@1.2.16
+### @rolldown/binding-linux-arm64-gnu@1.2.19
 
 - License: MIT
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @rolldown/binding-linux-arm64-musl@1.2.16
+### @rolldown/binding-linux-arm64-musl@1.2.19
 
 - License: MIT
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @rolldown/binding-linux-ppc64-gnu@1.2.16
+### @rolldown/binding-linux-ppc64-gnu@1.2.19
 
 - License: MIT
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @rolldown/binding-linux-s390x-gnu@1.2.16
+### @rolldown/binding-linux-s390x-gnu@1.2.19
 
 - License: MIT
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @rolldown/binding-linux-x64-gnu@1.2.16
+### @rolldown/binding-linux-x64-gnu@1.2.19
 
 - License: MIT
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @rolldown/binding-linux-x64-musl@1.2.16
+### @rolldown/binding-linux-x64-musl@1.2.19
 
 - License: MIT
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @rolldown/binding-openharmony-arm64@1.2.16
+### @rolldown/binding-openharmony-arm64@1.2.19
 
 - License: MIT
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @rolldown/binding-win32-arm64-msvc@1.2.16
+### @rolldown/binding-wasm32-wasi@1.2.19
 
 - License: MIT
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @rolldown/binding-win32-x64-msvc@1.2.16
+### @rolldown/binding-win32-arm64-msvc@1.2.19
+
+- License: MIT
+
+_An optional dependency that was not installed where this file was generated; see its package on npm._
+
+### @rolldown/binding-win32-x64-msvc@1.2.19
+
+- License: MIT
+
+_An optional dependency that was not installed where this file was generated; see its package on npm._
+
+### @tybys/wasm-util@0.10.5
 
 - License: MIT
 
@@ -893,7 +936,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### @zone-eu/mailsplit@5.4.30
+### @zone-eu/mailsplit@5.4.31
 
 - License: (MIT OR EUPL-1.1+)
 - Source: https://github.com/zone-eu/mailsplit
@@ -1113,7 +1156,7 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
 OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### dotenv@18.0.9
+### dotenv@18.0.10
 
 - License: BSD-2-Clause
 - Source: https://github.com/motdotla/dotenv
@@ -1646,7 +1689,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### imapflow@2.10.2
+### imapflow@2.12.2
 
 - License: MIT
 - Source: https://github.com/postalsys/imapflow
@@ -1672,7 +1715,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### ip-address@10.7.2
+### ip-address@10.7.6
 
 - License: MIT
 - Source: https://github.com/beaugunderson/ip-address
@@ -1730,7 +1773,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### libmime@5.6.4
+### libmime@5.6.5
 
 - License: MIT
 - Source: https://github.com/nodemailer/libmime
@@ -1759,7 +1802,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### libqp@3.0.1
+### libqp@3.0.2
 
 - License: MIT
 - Source: https://github.com/nodemailer/libqp
@@ -2231,7 +2274,7 @@ _An optional dependency that was not installed where this file was generated; se
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### nodemailer@10.3.1
+### nodemailer@10.6.1
 
 - License: MIT-0
 - Source: https://github.com/nodemailer/nodemailer
@@ -2367,7 +2410,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### postal-mime@4.2.0
+### postal-mime@4.2.1
 
 - License: MIT-0
 - Source: https://github.com/postalsys/postal-mime
@@ -2609,7 +2652,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### socks@2.8.10
+### socks@2.8.11
 
 - License: MIT
 - Source: https://github.com/JoshGlazebrook/socks
@@ -2724,7 +2767,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### timezones-ical-library@2.4.0
+### timezones-ical-library@3.0.0
 
 - License: Apache-2.0
 - Source: https://github.com/add2cal/timezones-ical-library
@@ -2924,6 +2967,12 @@ SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 ```
+
+### tslib@2.9.1
+
+- License: 0BSD
+
+_An optional dependency that was not installed where this file was generated; see its package on npm._
 
 ### zod@4.6.7
 
