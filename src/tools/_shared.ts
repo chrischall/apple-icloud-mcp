@@ -9,7 +9,7 @@ import type {
 import { z } from 'zod';
 import { accessAllowed, isServiceEnabled, type ServiceName, type ToolAccess } from '../config.js';
 import { AppleToolError, ConfigError, CredentialsRejectedError, UpstreamError, errorMessage, scrub } from '../errors.js';
-import type { MintHint } from './hints.js';
+import type { MintMeta } from '@chrischall/mcp-utils/mint';
 
 /**
  * The seam every tool in this server is registered through.
@@ -38,10 +38,11 @@ export interface ToolDefinition<S extends z.ZodType<Record<string, unknown>>> {
   inputSchema: S;
   annotations: ToolAnnotations;
   /**
-   * The context-group hint published as `_meta.mint` (./hints.ts). Required so
-   * every new tool decides; `null` only for apple_healthcheck, which joins no group.
+   * The context-group hint, `familyMeta(…)` (./hints.ts), published as the
+   * tool's `_meta`. Required so every new tool decides; `null` only for
+   * apple_healthcheck, which joins no group.
    */
-  mint: MintHint | null;
+  _meta: MintMeta<'family'> | null;
   handler: (args: z.infer<S>, ctx: ServerContext) => Promise<ToolResult>;
 }
 
@@ -56,7 +57,7 @@ export function defineTool<S extends z.ZodType<Record<string, unknown>>>(server:
       description: def.description,
       inputSchema: def.inputSchema,
       annotations: def.annotations,
-      ...(def.mint !== null ? { _meta: { mint: def.mint } } : {}),
+      ...(def._meta !== null ? { _meta: def._meta } : {}),
     },
     (async (args: z.infer<S>, ctx: ServerContext) => {
       try {

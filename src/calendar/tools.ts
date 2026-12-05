@@ -8,7 +8,7 @@ import { ICALENDAR_CONTENT_TYPE, childUrl } from '../dav/client.js';
 import { formatInstant } from '../time.js';
 import { CONFIRM_NOTE, confirmTokenParam, confirmWrite, stateRevision } from '../tools/_confirm.js';
 import { ANNOTATIONS, compactObject, defineTool, jsonResponse, limitParam, offsetParam, pageInfo, pagedResponse } from '../tools/_shared.js';
-import { CALENDAR_ALIASES, familyHint } from '../tools/hints.js';
+import { CALENDAR_ALIASES, familyMeta } from '../tools/hints.js';
 import {
   chooseTargetCalendar,
   assertWritable,
@@ -195,7 +195,7 @@ const listEventsViewParam = z
   );
 
 /** The context-group hint on the canonical "what's on" read. */
-const LIST_EVENTS_HINT = familyHint('whats-on', {
+const LIST_EVENTS_HINT = familyMeta('whats-on', {
   canonical: true,
   when: { start: 'fromDate', end: 'toDate' },
   aliases: ['calendar', 'schedule', 'appointments', 'events', 'plans', 'busy'],
@@ -396,7 +396,7 @@ export function registerCalendarTools(server: McpServer, deps: CalendarDeps = {}
     title: 'List your iCloud calendars',
     service: 'calendar',
     access: 'read',
-    mint: familyHint('lookup', { aliases: CALENDAR_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: CALENDAR_ALIASES }),
     description:
       'List your iCloud calendars (event calendars only): id, name, color, whether you can add events to it, whether it is ' +
       'shared (shared: with you by someone else; sharedByYou: by you with others), and which one new events go into by ' +
@@ -499,7 +499,7 @@ export function registerCalendarTools(server: McpServer, deps: CalendarDeps = {}
     title: 'List iCloud Calendar events in a date range',
     service: 'calendar',
     access: 'read',
-    mint: LIST_EVENTS_HINT,
+    _meta: LIST_EVENTS_HINT,
     description:
       'List iCloud Calendar events (appointments, meetings) in a date window, recurring events expanded into occurrences, ' +
       'sorted by start. Window: fromDate (default today) + toDate (exclusive) or daysAhead (default 7), max 366 days; the ' +
@@ -523,7 +523,7 @@ export function registerCalendarTools(server: McpServer, deps: CalendarDeps = {}
     title: 'Search iCloud Calendar events',
     service: 'calendar',
     access: 'read',
-    mint: familyHint('lookup', { aliases: CALENDAR_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: CALENDAR_ALIASES }),
     description:
       'Search iCloud Calendar events by text (case-insensitive match in title, location or notes) within a date window: ' +
       'fromDate (default today; may be in the past) + toDate or daysAhead (default 30), max 366 days. Only that window is ' +
@@ -549,7 +549,7 @@ export function registerCalendarTools(server: McpServer, deps: CalendarDeps = {}
     title: 'Get an iCloud Calendar event',
     service: 'calendar',
     access: 'read',
-    mint: familyHint('lookup', { aliases: CALENDAR_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: CALENDAR_ALIASES }),
     description:
       'Get one iCloud Calendar event in full (notes untruncated, attendees, alerts, recurrence rule in plain English) by the ' +
       'id list/search returned. An id ending in "#occ=…" is that one occurrence; a bare recurring id describes the series. ' +
@@ -589,7 +589,7 @@ export function registerCalendarTools(server: McpServer, deps: CalendarDeps = {}
     title: 'Create an iCloud Calendar event',
     service: 'calendar',
     access: 'additive',
-    mint: familyHint('change', { aliases: CALENDAR_ALIASES }),
+    _meta: familyMeta('change', { aliases: CALENDAR_ALIASES }),
     description:
       'Create an iCloud Calendar event: title, startDate/endDate (timed default 1 hour; all-day endDate = last day), ' +
       'location, notes, url, alarms, recurrence, attendees. Goes into calendar, else ICLOUD_DEFAULT_CALENDAR, else the first ' +
@@ -718,7 +718,7 @@ export function registerCalendarTools(server: McpServer, deps: CalendarDeps = {}
     title: 'Change an iCloud Calendar event',
     service: 'calendar',
     access: 'all',
-    mint: familyHint('change', { aliases: CALENDAR_ALIASES }),
+    _meta: familyMeta('change', { aliases: CALENDAR_ALIASES }),
     description:
       'Change an iCloud Calendar event: title, startDate/endDate, isAllDay, location, notes, url ("" clears), alarms, ' +
       'attendees (full new list), calendar (moves it). Recurring: span thisEvent (default, "#occ=" id), futureEvents (splits ' +
@@ -883,7 +883,7 @@ export function registerCalendarTools(server: McpServer, deps: CalendarDeps = {}
     title: 'Delete an iCloud Calendar event',
     service: 'calendar',
     access: 'all',
-    mint: familyHint('change', { aliases: CALENDAR_ALIASES }),
+    _meta: familyMeta('change', { aliases: CALENDAR_ALIASES }),
     description:
       'Delete an iCloud Calendar event. Recurring: span thisEvent (default; the one occurrence an "#occ=" id names), ' +
       'futureEvents (it and all later ones) or allEvents (the whole series). Calendar has no trash. If the event has ' +
@@ -954,7 +954,7 @@ export function registerCalendarTools(server: McpServer, deps: CalendarDeps = {}
     title: 'Find free time in your iCloud Calendar',
     service: 'calendar',
     access: 'read',
-    mint: familyHint('lookup', { aliases: CALENDAR_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: CALENDAR_ALIASES }),
     description:
       'Find free time in your iCloud calendars: open slots per day within working hours (workdayStart/workdayEnd, default ' +
       '09:00–17:00, weekdays only by default) at least minDurationMinutes long (default 30). Busy = events not marked free, ' +
