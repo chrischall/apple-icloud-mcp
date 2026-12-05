@@ -80,8 +80,18 @@ describe('apple_calendar_list_events view: brief', () => {
     const r = await h.call('apple_calendar_list_events', { fromDate: '2026-10-21', daysAhead: 3, view: 'brief' });
     const data = envelope(r.text).data;
     expect(data[0]).toBe('Sync — 2026-10-22T09:00:00-04:00 — accepted');
-    expect(data[1]).toMatch(/^-- error: Calendar "Home" could not be searched \(.*HTTP 500.*\); its events are MISSING from this answer\.$/);
+    expect(data[1]).toMatch(/^-- error: Calendar "Home" could not be searched; its events are MISSING from this answer \(calendar: REPORT .*/);
+    expect(data[1]!.length).toBeLessThanOrEqual(120);
     expect(data).toHaveLength(2);
+  });
+
+  it('never says "-- none" when a calendar failed: a failed read cannot know there is nothing', async () => {
+    h.dav.hooks.push((m, url) => (m === 'REPORT' && url.includes('/home/') ? { status: 500, body: 'boom' } : undefined));
+    // Work has nothing on these days; Home could not be searched.
+    const r = await h.call('apple_calendar_list_events', { fromDate: '2026-10-25', daysAhead: 2, view: 'brief' });
+    const data = envelope(r.text).data;
+    expect(data).toHaveLength(1);
+    expect(data[0]).toMatch(/^-- error: Calendar "Home" could not be searched; its events are MISSING/);
   });
 
   it('carries any other incompleteness as a "-- " note', async () => {
@@ -95,9 +105,9 @@ describe('apple_calendar_list_events view: brief', () => {
       };
     });
     const r = await h.call('apple_calendar_list_events', { fromDate: '2026-10-21', daysAhead: 3, view: 'brief' });
-    expect(envelope(r.text).data).toContain(
-      '-- iCloud cut the results for "Home" short (too many matches); some of its events in this window are MISSING. Query a shorter window.',
-    );
+    const note = envelope(r.text).data.find((l) => l.startsWith('-- iCloud cut'));
+    expect(note).toMatch(/^-- iCloud cut the results for "Home" short \(too many matches\); some of its events in this window are MISSING\. /);
+    expect(note!.length).toBeLessThanOrEqual(120);
   });
 
   it('still refuses what the other rungs refuse (an unknown calendar is an error, not a brief line)', async () => {
@@ -141,6 +151,11 @@ describe('briefLine', () => {
 
   it('leaves other leading dashes alone', () => {
     expect(briefLine({ title: '-5 degrees run', isAllDay: true, startDate: '2026-10-21' })).toBe('-5 degrees run — 2026-10-21 — scheduled');
+  });
+
+  it('drops control characters from a title and escapes a bare "--" title', () => {
+    expect(briefLine({ title: 'Team\u0007 lunch', isAllDay: true, startDate: '2026-10-21' })).toBe('Team lunch — 2026-10-21 — scheduled');
+    expect(briefLine({ title: '--', isAllDay: true, startDate: '2026-10-21' })).toBe('\\-- — 2026-10-21 — scheduled');
   });
 
   it('keeps the escape when the title is shortened', () => {

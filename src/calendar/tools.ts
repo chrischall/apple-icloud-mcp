@@ -469,8 +469,9 @@ export function registerCalendarTools(server: McpServer, deps: CalendarDeps = {}
         rows: page,
         offset,
         total: rows.length,
+        // A brief note is cut to 120 characters, so the fact leads and the upstream detail trails.
+        errors: collected.failed.map((f) => `Calendar "${f.calendar}" could not be searched; its events are MISSING from this answer (${f.error}).`),
         // collectOccurrences puts one note per failed calendar FIRST; the rest are its other gaps (a capped series, a cut-short report).
-        errors: collected.notes.slice(0, collected.failed.length),
         notes: collected.notes.slice(collected.failed.length),
       });
     }
