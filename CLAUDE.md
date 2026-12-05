@@ -12,11 +12,13 @@ SDK's (a packaging test enforces it).
 ## Commands
 
 ```bash
-npm run build          # tsc → dist/, then esbuild bundle → dist/bundle.js (the .mcpb entry)
-npm test               # tsc typecheck + vitest run
+npm run build          # tsc → dist/, then mcp-utils-bundle → dist/bundle.js (the .mcpb entry). --no-zod-alias:
+                       # the zod/v4 CJS alias would add a second ~1 MB zod copy for no behaviour change
+npm test               # tsc typecheck (tsconfig.test.json: src + tests + scripts) + vitest run
 npm run test:coverage  # what CI runs: 100% lines/branches/functions/statements on src/** (excl. src/index.ts)
 npm run dev            # node --env-file=.env dist/index.js
 npm run notices        # regenerate THIRD_PARTY_NOTICES.md (the bundle script does this too)
+npm run skills:check   # the generated fleet sections in skills/*/SKILL.md are current (--write after npm run build)
 npx apple-icloud-mcp music-auth   # one-time MusicKit sign-in that prints APPLE_MUSIC_USER_TOKEN
 npx apple-icloud-mcp music-auth --print-developer-token --days 7   # hand out a dev token, never the .p8
 npx apple-icloud-mcp doctor [service…] [--json]   # apple_healthcheck from a terminal; exit 0 ok / 1 failing / 2 usage
@@ -43,7 +45,7 @@ src/
   health.ts         HealthProbe contract + makeProbe; tools/healthcheck.ts runs them all (apple_healthcheck)
   tools/_shared.ts  defineTool (service switch + write-mode gate + structured scrubbed errors), ANNOTATIONS,
                     pageInfo/pagedResponse (paging facts FIRST), jsonResponse (minified)
-  tools/hints.ts    context-group `_meta.mint` hints (group "family"); `defineTool` requires `mint` on every tool
+  tools/hints.ts    familyMeta = mcp-utils mintMeta('family') + alias lists; `defineTool` requires `_meta` on every tool
   tools/_confirm.ts thin wrapper over mcp-utils confirmWrite; spent tokens in mcp-utils' file store
                     ($MCP_DATA_DIR/.mcp-confirm/spent, or ~/.apple-icloud-mcp/confirm-spent locally;
                     APPLE_STATE_CACHE=false → memory only); stateRevision
@@ -54,15 +56,16 @@ src/
   mail/             imapflow + nodemailer SMTPConnection, CONNECT tunnel, HTML→text, safe move
   maps/ weather/ itunes/
 tests/              mirrors src/; tests/_setup.ts blanks APPLE_*/ICLOUD_*/DISPLAY_TZ/MCP_CONFIRM_*/MCP_HOST_CONFIRM_*,
-                    pins MCP_DATA_DIR to a temp dir, stubs fetch to THROW, makes retry sleeps instant
+                    pins MCP_DATA_DIR to a temp dir (mcp-utils isolateStateDir + home-leak guard), stubs fetch
+                    to THROW, makes retry sleeps instant
 ```
 
 A module exports `register<X>Tools(server, deps?)` from `src/<x>/tools.ts` and `<x>Health` from
 `src/<x>/health.ts`; `registry.ts` wraps each registrar so it receives the server ONLY (runMcp passes its own
 `deps` as the 2nd argument). Add a tool → register it through `defineTool` → add it to `manifest.json`
-(`tests/manifest-roster.test.ts` fails otherwise) and to the README table, and give it a `mint` hint with its
+(`tests/manifest-roster.test.ts` fails otherwise) and to the README table, and give it a `_meta: familyMeta(…)` hint with its
 intent in `tests/mint-hints.test.ts` (`null` only for apple_healthcheck). The one canonical read is
-`apple_calendar_list_events` (whats-on, `view: "brief"`, src/calendar/brief.ts); a new canonical read must
+`apple_calendar_list_events` (whats-on, `view: "brief"`, src/calendar/brief.ts on mcp-utils' briefLine/briefResult); a new canonical read must
 answer whats-new/due/on and be a read.
 
 ## Rules every tool follows (tested — don't weaken)
@@ -292,19 +295,14 @@ Nothing here has been exercised against a live Apple account; `docs/APPLE-API.md
 
 ## Publishing constraints
 
-- `server.json` `description` ≤ 100 chars (MCP Registry 422 otherwise) — `tests/packaging.test.ts` checks.
 - Unscoped npm name `apple-icloud-mcp` (like the rest of the fleet), same-named bin, `mcpName`/`server.json` name
   `io.github.chrischall/apple-icloud-mcp`.
-- `mint.yaml` and `THIRD_PARTY_NOTICES.md` must stay in package.json `files`.
-- A green tag is not a green publish: after a release, `npm view apple-icloud-mcp version`.
-
-## Versioning
-
-release-please (`release-type: node`, `initial-version: 0.1.0`) owns every version: `package.json`,
-`src/version.ts` (`// x-release-please-version`), `manifest.json`, `server.json` (both fields),
-`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` (both fields). Never bump by hand or tag;
-`tests/version-sync.test.ts` and `tests/packaging.test.ts` catch drift. Conventional-commit PR titles:
-`fix:` → patch, `feat:` → minor, `feat!:` → major.
+- `mint.yaml` and `THIRD_PARTY_NOTICES.md` must stay in package.json `files`. The `.mcpb` is the workflows
+  allowlist (no `.mcpbignore`); `THIRD_PARTY_NOTICES.md` rides along via manifest.json
+  `_meta["io.github.chrischall/mcp-publish"].mcpb_include` (ical.js is MPL-2.0).
+- server.json limits, the version-bearing files and versioning (release-please owns every version):
+  [`workflows/docs/fleet-conventions.md`](https://github.com/chrischall/workflows/blob/main/docs/fleet-conventions.md);
+  `tests/packaging.test.ts` and `tests/version-sync.test.ts` check them here.
 
 ## Pull requests & release notes
 
