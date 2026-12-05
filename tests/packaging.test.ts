@@ -28,6 +28,19 @@ describe('packaging', () => {
     for (const p of server.packages) expect(p.identifier).toBe(pkg.name);
   });
 
+  it('names the same author in every manifest as the LICENSE holder', () => {
+    const holder = /Copyright \(c\) \d{4} (.+)/.exec(text('LICENSE'))?.[1]?.trim();
+    expect(holder).toBeTruthy();
+    const market = read('.claude-plugin/marketplace.json');
+    const names = [
+      read('manifest.json').author?.name,
+      read('.claude-plugin/plugin.json').author?.name,
+      market.owner?.name,
+      ...market.plugins.map((p: { author?: { name?: string } }) => p.author?.name),
+    ];
+    for (const name of names) expect(name).toBe(holder);
+  });
+
   it('names the bin after the package', () => {
     expect(Object.keys(read('package.json').bin)).toEqual(['apple-icloud-mcp']);
   });

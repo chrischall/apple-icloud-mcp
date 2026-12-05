@@ -2,7 +2,6 @@ import { createResponseCache, isRecord, parseLenient, type ResponseCache } from 
 import { z } from 'zod';
 import { AppleToolError, UpstreamError, scrub } from '../errors.js';
 import { httpRequest, withQuery, type QueryValue } from '../http.js';
-import {  } from './project.js';
 import { createSlidingWindowLimiter, type SlidingWindowLimiter } from './throttle.js';
 
 /**
