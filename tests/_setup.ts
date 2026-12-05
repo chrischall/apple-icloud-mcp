@@ -10,23 +10,21 @@
 //    fails loudly instead of calling Apple. A test mocks it with
 //    `vi.stubGlobal('fetch', vi.fn(...))`.
 //  - Retry sleeps are instant.
-import { afterAll, afterEach, beforeEach, vi } from 'vitest';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { afterEach, beforeEach, vi } from 'vitest';
+import { installHomeLeakGuard, isolateStateDir } from '@chrischall/mcp-utils/test';
 import { forgetSecrets } from '../src/errors.js';
 import { resetConfigWarnings } from '../src/config.js';
 import { setSleepForTests } from '../src/http.js';
 import { resetICloudLatch } from '../src/icloud-auth.js';
 
-const DATA_DIR = mkdtempSync(join(tmpdir(), 'apple-icloud-mcp-test-'));
-const homeStateExisted = existsSync(join(homedir(), '.apple-icloud-mcp'));
+const { realHome } = isolateStateDir({ prefix: 'apple-icloud-mcp-test-', env: { MCP_DATA_DIR: (dir) => dir } });
+// Fails the suite if a test created or wrote ~/.apple-icloud-mcp (a dir the suite created is removed).
+installHomeLeakGuard({ home: realHome, stateDirs: ['.apple-icloud-mcp'], removeCreated: true });
 
 beforeEach(() => {
   for (const key of Object.keys(process.env)) {
     if (/^(APPLE_|ICLOUD_|MCP_CONFIRM_|MCP_HOST_CONFIRM_)/.test(key) || key === 'DISPLAY_TZ') delete process.env[key];
   }
-  process.env.MCP_DATA_DIR = DATA_DIR;
   forgetSecrets();
   resetICloudLatch();
   resetConfigWarnings();
@@ -42,13 +40,4 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
-});
-
-afterAll(() => {
-  rmSync(DATA_DIR, { recursive: true, force: true });
-  const leaked = join(homedir(), '.apple-icloud-mcp');
-  if (!homeStateExisted && existsSync(leaked)) {
-    rmSync(leaked, { recursive: true, force: true });
-    throw new Error(`A test wrote to ${leaked}; tests must only use the temp MCP_DATA_DIR.`);
-  }
 });

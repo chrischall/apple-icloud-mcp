@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { createCachedTokenSource, parseLenient, type CachedTokenSource } from '@chrischall/mcp-utils';
+import { asNumber, type CachedTokenSource, createCachedTokenSource, isRecord, parseLenient } from '@chrischall/mcp-utils';
 import { z } from 'zod';
 import { mintMusicDeveloperToken, type DeveloperKey } from '../apple-keys.js';
 import { ConfigError, CredentialsRejectedError, UpstreamError, errorMessage, rememberSecret, scrub } from '../errors.js';
@@ -17,7 +17,7 @@ import {
   type OfficialDev,
 } from './credentials.js';
 import { normalizeStorefront } from './ids.js';
-import { LABEL, isRecord, num, str, type AppleResource } from './project.js';
+import { LABEL, str, type AppleResource } from './project.js';
 import { WEB_ORIGIN, WebTokenSource, type HttpFn } from './web-token.js';
 import { PlaylistAttributeLog, PlaylistWriteLog } from './write-log.js';
 
@@ -128,7 +128,7 @@ export function requireData(doc: unknown, context: string, status = 200): AppleR
 
 /** `meta.total` when Apple sent one. */
 export function totalOf(doc: unknown): number | undefined {
-  return isRecord(doc) && isRecord(doc.meta) ? num(doc.meta.total) : undefined;
+  return isRecord(doc) && isRecord(doc.meta) ? asNumber(doc.meta.total) : undefined;
 }
 
 /** Whether Apple's collection has another page (`next`, or a total larger than what was read). */

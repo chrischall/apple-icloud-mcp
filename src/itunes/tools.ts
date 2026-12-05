@@ -1,12 +1,11 @@
 import type { McpServer } from '@modelcontextprotocol/server';
-import { projectOrRaw, resolveView, viewParam } from '@chrischall/mcp-utils';
+import { isRecord, projectOrRaw, pruneUndefined, resolveView, viewParam } from '@chrischall/mcp-utils';
 import { z } from 'zod';
 import { getDisplayTimeZone } from '../config.js';
 import { InvalidArgumentError } from '../errors.js';
 import { putInstant } from '../time.js';
 import {
   ANNOTATIONS,
-  compactObject,
   defineTool,
   jsonResponse,
   limitParam,
@@ -15,7 +14,7 @@ import {
   pagedResponse,
   type PageInfo,
 } from '../tools/_shared.js';
-import { ITUNES_ALIASES, familyHint } from '../tools/hints.js';
+import { ITUNES_ALIASES, familyMeta } from '../tools/hints.js';
 import { getDefaultItunesClient, type Fetched, type ItunesClient } from './client.js';
 import {
   CHART_NAMES,
@@ -31,7 +30,7 @@ import {
   normalizeIsbn,
   resolveStorefront,
 } from './params.js';
-import { compactChartEntry, compactItunesRecord, isRecord, primaryId } from './project.js';
+import { compactChartEntry, compactItunesRecord, primaryId } from './project.js';
 
 /**
  * iTunes Search / Lookup and Apple's top charts — Apple's no-credential
@@ -108,7 +107,7 @@ export function registerItunesTools(server: McpServer, deps: ItunesDeps = {}): v
     name: 'apple_itunes_search',
     service: 'itunes',
     access: 'read',
-    mint: familyHint('lookup', { aliases: ITUNES_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: ITUNES_ALIASES }),
     title: 'Search the iTunes Store catalog',
     description:
       "Search Apple's iTunes Store catalog — songs, albums, artists, podcasts and podcast episodes, audiobooks, apps and " +
@@ -202,7 +201,7 @@ export function registerItunesTools(server: McpServer, deps: ItunesDeps = {}): v
             'Narrow it with media, entity, attribute or more specific words.',
         );
       }
-      const query = compactObject({ term, media, entity: args.entity, attribute: args.attribute, country, explicit: args.explicit, lang: args.lang });
+      const query = pruneUndefined({ term, media, entity: args.entity, attribute: args.attribute, country, explicit: args.explicit, lang: args.lang });
       const results =
         view === 'full'
           ? slice
@@ -216,7 +215,7 @@ export function registerItunesTools(server: McpServer, deps: ItunesDeps = {}): v
     name: 'apple_itunes_lookup',
     service: 'itunes',
     access: 'read',
-    mint: familyHint('lookup', { aliases: ITUNES_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: ITUNES_ALIASES }),
     title: 'Look up iTunes Store items by id, UPC, ISBN or bundle id',
     description:
       'Look up iTunes Store items (no Apple account or key) by ids — 1–200 trackId/collectionId/artistId values, e.g. from ' +
@@ -320,7 +319,7 @@ export function registerItunesTools(server: McpServer, deps: ItunesDeps = {}): v
       });
       const results = fetched.data.results;
       // Echoed in this tool's own argument names.
-      const query = compactObject({ [key === 'id' ? 'ids' : key]: key === 'id' ? values : values[0], entity, sort: args.sort, country });
+      const query = pruneUndefined({ [key === 'id' ? 'ids' : key]: key === 'id' ? values : values[0], entity, sort: args.sort, country });
       const project = (rs: unknown[]): unknown[] =>
         view === 'full'
           ? rs
@@ -400,7 +399,7 @@ export function registerItunesTools(server: McpServer, deps: ItunesDeps = {}): v
     name: 'apple_charts_get',
     service: 'itunes',
     access: 'read',
-    mint: familyHint('lookup', { aliases: ITUNES_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: ITUNES_ALIASES }),
     title: 'Get Apple top charts',
     description:
       "Apple's current top charts (no Apple account or key): most-played songs, albums, music videos and playlists on Apple " +
@@ -459,7 +458,7 @@ export function registerItunesTools(server: McpServer, deps: ItunesDeps = {}): v
       }
       // The feed's own `updated` stamp is not reported: it is the time Apple generated the response (verified
       // live — it equals the request time), not when the chart last changed, so it would read as a false fact.
-      const facts: Record<string, unknown> = compactObject({
+      const facts: Record<string, unknown> = pruneUndefined({
         chart: args.chart,
         storefront,
         title: typeof feed.title === 'string' ? feed.title : undefined,

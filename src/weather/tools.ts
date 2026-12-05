@@ -1,11 +1,11 @@
-import { parseLenient, projectOrRaw, resolveView, viewParam, type View } from '@chrischall/mcp-utils';
+import { isRecord, parseLenient, projectOrRaw, pruneUndefined, resolveView, type View, viewParam } from '@chrischall/mcp-utils';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { canonicalTimeZone, getDisplayTimeZone } from '../config.js';
 import { InvalidArgumentError, UpstreamError, errorMessage } from '../errors.js';
 import { addDaysYmd, startOfDay, ymdInZone, zoneOffsetMs } from '../time.js';
-import { ANNOTATIONS, compactObject, defineTool, jsonResponse } from '../tools/_shared.js';
-import { WEATHER_ALIASES, familyHint } from '../tools/hints.js';
+import { ANNOTATIONS, defineTool, jsonResponse } from '../tools/_shared.js';
+import { WEATHER_ALIASES, familyMeta } from '../tools/hints.js';
 import { defaultWeatherClient, type WeatherClient, type WeatherQuery } from './client.js';
 import {
   APPLE_SET_NAME,
@@ -115,10 +115,6 @@ export function apiInstant(ms: number): string {
   return new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
-}
-
 // ---------------------------------------------------------------------------
 // Registration
 // ---------------------------------------------------------------------------
@@ -131,7 +127,7 @@ export function registerWeatherTools(server: McpServer, deps: WeatherDeps = {}):
     name: 'apple_weather_get',
     service: 'weather',
     access: 'read',
-    mint: familyHint('lookup', { aliases: WEATHER_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: WEATHER_ALIASES }),
     title: 'Get the weather forecast (Apple Weather)',
     description:
       'Weather forecast for a place from Apple Weather (WeatherKit): current conditions, hourly (up to 240 h), daily ' +
@@ -348,7 +344,7 @@ export function registerWeatherTools(server: McpServer, deps: WeatherDeps = {}):
           `Converted to ${units.system} units and rounded by this server from Apple Weather data; view "full" returns Apple's unmodified data.`,
         ),
         // Alerts before the long forecast lists, so a truncated read still reaches them.
-        ...compactObject({ current: compact.current, nextHour: compact.nextHour, alerts: compact.alerts, daily: compact.daily, hourly: compact.hourly }),
+        ...pruneUndefined({ current: compact.current, nextHour: compact.nextHour, alerts: compact.alerts, daily: compact.daily, hourly: compact.hourly }),
       });
     },
   });
@@ -357,7 +353,7 @@ export function registerWeatherTools(server: McpServer, deps: WeatherDeps = {}):
     name: 'apple_weather_get_alert',
     service: 'weather',
     access: 'read',
-    mint: familyHint('lookup', { aliases: WEATHER_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: WEATHER_ALIASES }),
     title: 'Get a severe-weather alert (Apple Weather)',
     description:
       "Get one severe-weather alert's full official text from Apple Weather (WeatherKit), unmodified, by its id (the " +

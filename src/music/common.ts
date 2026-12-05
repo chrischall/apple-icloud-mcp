@@ -1,7 +1,7 @@
-import { resolveView, viewParam, type View } from '@chrischall/mcp-utils';
+import { isRecord, resolveView, type View, viewParam } from '@chrischall/mcp-utils';
 import { z } from 'zod';
 import { MusicClient, type MusicSession } from './client.js';
-import { isRecord } from './project.js';
+import {  } from './project.js';
 import type { HttpFn } from './web-token.js';
 
 /** Test seams for the Apple Music tools; every member is optional (runMcp passes nothing). */

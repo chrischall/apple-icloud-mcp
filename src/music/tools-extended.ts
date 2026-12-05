@@ -1,10 +1,11 @@
+import { asNumber, pruneUndefined } from '@chrischall/mcp-utils';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { getDisplayTimeZone } from '../config.js';
 import { AppleToolError, InvalidArgumentError, UnconfirmedWriteError, UpstreamError, errorMessage } from '../errors.js';
 import { CONFIRM_NOTE, confirmTokenParam, confirmWrite, stateRevision } from '../tools/_confirm.js';
-import { ANNOTATIONS, compactObject, defineTool, jsonErrorResponse, jsonResponse } from '../tools/_shared.js';
-import { MUSIC_ALIASES, familyHint } from '../tools/hints.js';
+import { ANNOTATIONS, defineTool, jsonErrorResponse, jsonResponse } from '../tools/_shared.js';
+import { MUSIC_ALIASES, familyMeta } from '../tools/hints.js';
 import { requireData, type AppleDoc, type MusicClient, type MusicSession } from './client.js';
 import { head, notesField, uniq } from './common.js';
 import { ROOT_FOLDER_ID, assertLibraryId, assertLibraryPlaylistId, LIBRARY_TYPES } from './ids.js';
@@ -27,7 +28,7 @@ import {
   trackKey,
   trackLabel,
 } from './playlists.js';
-import { attrs, nameOf, num, putDate, resourceName, str, type AppleResource } from './project.js';
+import { attrs, nameOf, putDate, resourceName, str, type AppleResource } from './project.js';
 import { FAVORITE_FIELDS, typedIdsQuery, typedIdsSchema, type TypedIdField } from './tools-write.js';
 import { PLAYLIST_WRITE_TTL_MS, trackRevision } from './write-log.js';
 
@@ -95,7 +96,7 @@ export type SortKey = (typeof SORT_KEYS)[number];
 
 function sortValue(t: AppleResource, by: SortKey): string | number | undefined {
   const a = attrs(t);
-  if (by === 'duration') return num(a.durationInMillis);
+  if (by === 'duration') return asNumber(a.durationInMillis);
   if (by === 'name') return resourceName(t);
   return str(a[by]);
 }
@@ -168,7 +169,7 @@ export function registerExtendedTools(server: McpServer, client: () => MusicClie
     name: 'apple_music_update_playlist',
     service: 'music',
     access: 'all',
-    mint: familyHint('change', { aliases: MUSIC_ALIASES }),
+    _meta: familyMeta('change', { aliases: MUSIC_ALIASES }),
     title: 'Rename an Apple Music playlist or change its description',
     description:
       'Rename one of your Apple Music library playlists, change its description, or make it public/private. Returns the ' +
@@ -211,7 +212,7 @@ export function registerExtendedTools(server: McpServer, client: () => MusicClie
           },
         });
       }
-      const changes = compactObject({
+      const changes = pruneUndefined({
         name: args.name !== undefined && args.name !== previous.name ? args.name : undefined,
         description: args.description !== undefined && args.description !== (previous.description ?? '') ? args.description : undefined,
         isPublic: args.isPublic !== undefined && args.isPublic !== previous.isPublic ? args.isPublic : undefined,
@@ -222,7 +223,7 @@ export function registerExtendedTools(server: McpServer, client: () => MusicClie
       // Apple's web player always PATCHes the complete set {name, description, isPublic} (and adds with=shared
       // whenever the result is public). Whether a partial body leaves the omitted fields alone is undocumented —
       // it could clear a description or make a public playlist private — so send the merged set it sends.
-      const attributes = compactObject({ ...previous, ...changes });
+      const attributes = pruneUndefined({ ...previous, ...changes });
       const sentAt = s.client.now();
       try {
         await s.request({
@@ -274,7 +275,7 @@ export function registerExtendedTools(server: McpServer, client: () => MusicClie
     name: 'apple_music_remove_playlist_tracks',
     service: 'music',
     access: 'all',
-    mint: familyHint('change', { aliases: MUSIC_ALIASES }),
+    _meta: familyMeta('change', { aliases: MUSIC_ALIASES }),
     title: 'Remove tracks from an Apple Music playlist',
     description:
       'Remove tracks from one of your library playlists by library track id and/or 1-based position (from ' +
@@ -393,7 +394,7 @@ export function registerExtendedTools(server: McpServer, client: () => MusicClie
     name: 'apple_music_reorder_playlist',
     service: 'music',
     access: 'all',
-    mint: familyHint('change', { aliases: MUSIC_ALIASES }),
+    _meta: familyMeta('change', { aliases: MUSIC_ALIASES }),
     title: 'Reorder, sort, dedupe or rewrite an Apple Music playlist',
     description:
       'Reorder one of your library playlists: move tracks, sort (name, artist, album, release date, duration, date ' +
@@ -553,7 +554,7 @@ export function registerExtendedTools(server: McpServer, client: () => MusicClie
     name: 'apple_music_move_playlist',
     service: 'music',
     access: 'all',
-    mint: familyHint('change', { aliases: MUSIC_ALIASES }),
+    _meta: familyMeta('change', { aliases: MUSIC_ALIASES }),
     title: 'Move an Apple Music playlist into a folder',
     description:
       'Move one of your library playlists into a playlist folder, or back to the top level ("root"). Checks the folder ' +
@@ -612,7 +613,7 @@ export function registerExtendedTools(server: McpServer, client: () => MusicClie
     name: 'apple_music_delete_playlist',
     service: 'music',
     access: 'all',
-    mint: familyHint('change', { aliases: MUSIC_ALIASES }),
+    _meta: familyMeta('change', { aliases: MUSIC_ALIASES }),
     title: 'Delete an Apple Music playlist',
     description:
       'Delete one of your library playlists (songs stay in your library). For an Apple playlist saved to your library, this ' +
@@ -676,7 +677,7 @@ export function registerExtendedTools(server: McpServer, client: () => MusicClie
     name: 'apple_music_remove_from_library',
     service: 'music',
     access: 'all',
-    mint: familyHint('change', { aliases: MUSIC_ALIASES }),
+    _meta: familyMeta('change', { aliases: MUSIC_ALIASES }),
     title: 'Remove songs, albums or playlists from your Apple Music library',
     description:
       'Remove songs, albums, music videos or playlists from your Apple Music library by LIBRARY id (i.…, l.…, p.… from ' +
@@ -766,7 +767,7 @@ export function registerExtendedTools(server: McpServer, client: () => MusicClie
     name: 'apple_music_remove_favorites',
     service: 'music',
     access: 'all',
-    mint: familyHint('change', { aliases: MUSIC_ALIASES }),
+    _meta: familyMeta('change', { aliases: MUSIC_ALIASES }),
     title: 'Unfavorite songs, albums, playlists or artists in Apple Music',
     description:
       'Remove the favorite (star) from catalog songs, albums, playlists, artists or music videos, by catalog id, up to 100 ' +

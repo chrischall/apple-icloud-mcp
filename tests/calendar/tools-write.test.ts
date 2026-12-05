@@ -564,7 +564,7 @@ describe('apple_calendar_update_event', () => {
     );
     const puts = h.dav.requests.filter((q) => q.method === 'PUT' && q.url.endsWith('/team.ics'));
     expect(puts).toHaveLength(2);
-    const [shortened, restore] = puts as [{ body: string }, { body: string }];
+    const [shortened, restore] = puts as unknown as [{ body: string }, { body: string }];
     const sequences = (body: string) => eventParts(parseCalendar(body, 't')).overrides.concat(eventParts(parseCalendar(body, 't')).master!).map((c) => Number(c.getFirstPropertyValue('sequence')));
     expect(shortened.body).toContain('UNTIL=');
     // Every component of the restore is above the highest SEQUENCE the shortened series (or the original) carried.

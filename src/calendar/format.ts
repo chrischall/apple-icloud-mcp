@@ -1,5 +1,5 @@
+import { pruneUndefined } from '@chrischall/mcp-utils';
 import { formatDateOnly, formatInstant, putInstant } from '../time.js';
-import { compactObject } from '../tools/_shared.js';
 import type { Occurrence } from './expand.js';
 import { formatOccurrenceId } from './ids.js';
 import {
@@ -92,7 +92,7 @@ export function formatOccurrence(o: Occurrence, fc: FormatContext): Record<strin
   const alarms = readAlarms(comp, o.start, o.end, fc.displayZone);
   Object.assign(
     out,
-    compactObject({
+    pruneUndefined({
       location: textProp(comp, 'location'),
       notes,
       notesTruncated,
@@ -159,7 +159,7 @@ export function invitationSummary(o: Occurrence, zones: CallZones): Record<strin
   const organizer = readOrganizer(comp);
   const attendees = readAttendees(comp);
   const recurrence = o.master ? recurrenceOf(o.master, zones) : undefined;
-  return compactObject({
+  return pruneUndefined({
     event: textProp(comp, 'summary') ?? '(untitled)',
     when: whenLabel(o, zone),
     timeZone: o.allDay ? undefined : zone,

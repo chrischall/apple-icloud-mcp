@@ -1,19 +1,18 @@
 import type { McpServer } from '@modelcontextprotocol/server';
-import { parseLenient, projectOrRaw, resolveView, viewParam } from '@chrischall/mcp-utils';
+import { isRecord, parseLenient, projectOrRaw, pruneUndefined, resolveView, viewParam } from '@chrischall/mcp-utils';
 import { z } from 'zod';
 import { canonicalTimeZone, getDisplayTimeZone } from '../config.js';
 import { InvalidArgumentError, UpstreamError } from '../errors.js';
 import type { QueryValue } from '../http.js';
 import { parseDateInput, putInstant } from '../time.js';
-import { ANNOTATIONS, compactObject, defineTool, jsonResponse } from '../tools/_shared.js';
-import { MAPS_ALIASES, familyHint } from '../tools/hints.js';
+import { ANNOTATIONS, defineTool, jsonResponse } from '../tools/_shared.js';
+import { MAPS_ALIASES, familyMeta } from '../tools/hints.js';
 import { MapsClient } from './client.js';
 import { assertCoordinateInRange, formatCoordinate, parseLocation, type Coordinate } from './location.js';
 import {
   compactDirections,
   compactEta,
   compactPlaces,
-  isRecord,
   matchEtas,
   type EtaDestination,
   type Rec,
@@ -351,7 +350,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
     name: 'apple_maps_geocode',
     service: 'maps',
     access: 'read',
-    mint: familyHint('lookup', { aliases: MAPS_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: MAPS_ALIASES }),
     title: 'Geocode an address (Apple Maps)',
     description:
       'Turn an address or place name into coordinates with Apple Maps (geocoding). Returns matching places with ' +
@@ -378,7 +377,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
         PlaceResultsSchema,
       );
       const results = expectList(body, 'results', status, 'GET /v1/geocode');
-      const query = compactObject({ address, limitToCountries: countries, near: args.near, lang: args.lang });
+      const query = pruneUndefined({ address, limitToCountries: countries, near: args.near, lang: args.lang });
       const empty = results.length === 0
         ? { notes: [`Apple Maps found no match for "${address}"${describeFilters([countries && `countries ${countries.join(',')}`, near && `near ${near}`])}.`] }
         : {};
@@ -391,7 +390,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
     name: 'apple_maps_reverse_geocode',
     service: 'maps',
     access: 'read',
-    mint: familyHint('lookup', { aliases: MAPS_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: MAPS_ALIASES }),
     title: 'Find the address at coordinates (Apple Maps)',
     description:
       'Find the street address at a latitude/longitude with Apple Maps (reverse geocoding) — e.g. "where is ' +
@@ -412,7 +411,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
       const results = expectList(body, 'results', status, 'GET /v1/reverseGeocode');
       return jsonResponse({
         returned: results.length,
-        query: compactObject({ latitude: args.latitude, longitude: args.longitude, lang: args.lang }),
+        query: pruneUndefined({ latitude: args.latitude, longitude: args.longitude, lang: args.lang }),
         ...(results.length === 0 ? { notes: [`Apple Maps has no address at ${loc} (open water or an unmapped area?).`] } : {}),
         places: projectPlaces(results, view, 'GET /v1/reverseGeocode results'),
       });
@@ -424,7 +423,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
     name: 'apple_maps_search',
     service: 'maps',
     access: 'read',
-    mint: familyHint('lookup', { aliases: MAPS_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: MAPS_ALIASES }),
     title: 'Search for places (Apple Maps)',
     description:
       'Search Apple Maps for places: businesses, points of interest, addresses, landmarks (e.g. "coffee", "EV ' +
@@ -504,7 +503,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
         notes.push('Apple sent no pagination info with this page, so whether more results exist is unknown (hasMore is null).');
       }
       if (next) notes.push('More results exist: call again with the same query and filters plus pageToken = nextPageToken.');
-      const query = compactObject({
+      const query = pruneUndefined({
         query: q,
         near: args.near,
         categories: args.categories,
@@ -517,7 +516,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
         returned: results.length,
         hasMore,
         nextPageToken: next ?? null,
-        ...compactObject({ prevPageToken: prev, totalResults, totalPages }),
+        ...pruneUndefined({ prevPageToken: prev, totalResults, totalPages }),
         query,
         ...(notes.length ? { notes } : {}),
         ...(view === 'full' && body.displayMapRegion !== undefined ? { displayMapRegion: body.displayMapRegion } : {}),
@@ -531,7 +530,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
     name: 'apple_maps_directions',
     service: 'maps',
     access: 'read',
-    mint: familyHint('lookup', { aliases: MAPS_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: MAPS_ALIASES }),
     title: 'Get directions (Apple Maps)',
     description:
       'Driving, walking or cycling directions between two places with Apple Maps (addresses or "lat,lng"). ' +
@@ -591,7 +590,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
         notes.push(`avoidTolls only asks Apple to prefer toll-free routes; route(s) ${tollRoutes.join(', ')} still have tolls.`);
       }
       if (unknownTolls.length) notes.push(`Apple did not say whether route(s) ${unknownTolls.join(', ')} have tolls.`);
-      const query = compactObject({
+      const query = pruneUndefined({
         origin: origin.value,
         destination: destination.value,
         transportType,
@@ -613,7 +612,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
     name: 'apple_maps_etas',
     service: 'maps',
     access: 'read',
-    mint: familyHint('lookup', { aliases: MAPS_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: MAPS_ALIASES }),
     title: 'Travel times to several destinations (Apple Maps)',
     description:
       'Travel time and distance from one point to up to 10 destinations at once with Apple Maps — driving with live ' +
@@ -698,7 +697,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
     name: 'apple_maps_lookup_place',
     service: 'maps',
     access: 'read',
-    mint: familyHint('lookup', { aliases: MAPS_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: MAPS_ALIASES }),
     title: 'Look up places by id (Apple Maps)',
     description:
       'Look up Apple Maps places by place id — the id field from apple_maps_search, apple_maps_geocode or ' +
@@ -730,7 +729,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
         const rec = isRecord(e) ? e : {};
         const id = typeof rec.id === 'string' ? rec.id : undefined;
         const errorCode = typeof rec.errorCode === 'string' ? rec.errorCode : 'UNKNOWN';
-        return compactObject({ id, errorCode, meaning: PLACE_ERROR_MEANING[errorCode] ?? 'Apple gave no further detail' });
+        return pruneUndefined({ id, errorCode, meaning: PLACE_ERROR_MEANING[errorCode] ?? 'Apple gave no further detail' });
       });
       const found = new Set<string>();
       for (const r of results) {
@@ -765,7 +764,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
     name: 'apple_maps_snapshot_url',
     service: 'maps',
     access: 'read',
-    mint: familyHint('other', { aliases: MAPS_ALIASES }),
+    _meta: familyMeta('other', { aliases: MAPS_ALIASES }),
     title: 'Make a static map image link (Apple Maps)',
     description:
       'Make a signed link to a static Apple Maps image (PNG): centred on an address or "lat,lng", and/or with pins ' +
@@ -875,8 +874,8 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
           const glyph = a.glyphText ?? (a.label !== undefined && !dot ? glyphs.shift() : undefined);
           const color = a.color?.replace(/^#/, '');
           // The legend lists only a glyph the image will actually show: Apple ignores glyphText on dots.
-          legend.push(compactObject({ index: i, point, label: a.label, glyph: dot ? undefined : glyph, color, markerStyle: a.markerStyle }));
-          return compactObject({ point, color, glyphText: glyph, markerStyle: a.markerStyle });
+          legend.push(pruneUndefined({ index: i, point, label: a.label, glyph: dot ? undefined : glyph, color, markerStyle: a.markerStyle }));
+          return pruneUndefined({ point, color, glyphText: glyph, markerStyle: a.markerStyle });
         });
         annotationsJson = JSON.stringify(pins);
         if (args.annotations.some((a) => a.markerStyle === 'dot' && (a.label !== undefined || a.glyphText !== undefined))) {
@@ -917,7 +916,7 @@ export function registerMapsTools(server: McpServer, deps: MapsDeps = {}): void 
       const out: Rec = {
         url,
         center,
-        ...compactObject({ zoom: args.zoom }),
+        ...pruneUndefined({ zoom: args.zoom }),
         size,
         scale: args.scale ?? 1,
         mapType: args.mapType ?? 'standard',

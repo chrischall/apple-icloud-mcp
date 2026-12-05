@@ -428,5 +428,12 @@
     "runtimes": {
       "node": ">=22.0.0"
     }
+  },
+  "_meta": {
+    "io.github.chrischall/mcp-publish": {
+      "mcpb_include": [
+        "THIRD_PARTY_NOTICES.md"
+      ]
+    }
   }
 }

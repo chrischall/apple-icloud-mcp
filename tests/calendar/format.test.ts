@@ -10,7 +10,7 @@ import {
   timeLabel,
   whenLabel,
 } from '../../src/calendar/format.js';
-import { dateValue, eventParts, parseCalendar, timeAt, type Component } from '../../src/calendar/ics.js';
+import { ICAL, dateValue, eventParts, parseCalendar, timeAt, type Component } from '../../src/calendar/ics.js';
 import { NY_TZ, ics, vevent } from './fake-caldav.js';
 
 const NY = 'America/New_York';
@@ -123,7 +123,7 @@ describe('the zone times are shown in and the zone floating values are read in',
       ),
     );
     // 10:00 in New York is 14:00Z: 2 PM in London (on GMT again by the 30th).
-    expect(timeLabel(m.getFirstPropertyValue('rrule').until, LONDON)).toBe('Fri, Oct 30, 2026, 2:00 PM GMT');
+    expect(timeLabel((m.getFirstPropertyValue('rrule') as ICAL.Recur).until!, LONDON)).toBe('Fri, Oct 30, 2026, 2:00 PM GMT');
     expect(recurrenceOf(m, LONDON)?.summary).toBe('Every day, until Fri, Oct 30, 2026, 2:00 PM GMT');
     const [o] = expandSeries({ master: m, overrides: [] }, { from: new Date('2026-10-20T00:00:00Z'), to: new Date('2026-10-21T00:00:00Z'), zone: NY, dayZone: 'Europe/London' }).occurrences;
     const out = formatOccurrence(o!, { calendar: CAL, baseId: 'home/f.ics', ...LONDON });

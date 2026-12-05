@@ -1,4 +1,4 @@
-import { projectOrRaw, type View } from '@chrischall/mcp-utils';
+import { asBoolean, asNumber, isRecord, projectOrRaw, type View } from '@chrischall/mcp-utils';
 import { formatDateOnly, putInstant } from '../time.js';
 
 /**
@@ -25,20 +25,8 @@ export interface AppleResource {
 
 export const LABEL = 'apple-icloud-mcp';
 
-export function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
-}
-
 export function str(v: unknown): string | undefined {
   return typeof v === 'string' && v.length > 0 ? v : undefined;
-}
-
-export function num(v: unknown): number | undefined {
-  return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
-}
-
-function bool(v: unknown): boolean | undefined {
-  return typeof v === 'boolean' ? v : undefined;
 }
 
 /** A resource's attributes, or `{}` when Apple sent none. */
@@ -115,14 +103,14 @@ export function compactResource(r: AppleResource, zone: string): Record<string, 
     const v = str(a[k]);
     if (v !== undefined) out[k] = v;
   }
-  const ms = num(a.durationInMillis);
+  const ms = asNumber(a.durationInMillis);
   if (ms !== undefined) {
     out.duration = formatDuration(ms);
     out.durationMs = ms;
   }
   putDate(out, 'releaseDate', a.releaseDate, zone);
   for (const k of ['trackNumber', 'discNumber', 'trackCount', 'playCount'] as const) {
-    const v = num(a[k]);
+    const v = asNumber(a[k]);
     if (v !== undefined) out[k] = v;
   }
   for (const k of ['isrc', 'contentRating', 'url'] as const) {
@@ -138,7 +126,7 @@ export function compactResource(r: AppleResource, zone: string): Record<string, 
   putDate(out, 'dateAdded', a.dateAdded, zone);
   putDate(out, 'lastModifiedDate', a.lastModifiedDate, zone);
   for (const k of ['canEdit', 'isPublic', 'hasCatalog', 'isLive'] as const) {
-    const v = bool(a[k]);
+    const v = asBoolean(a[k]);
     if (v !== undefined) out[k] = v;
   }
   const description = str(a.description) ?? (isRecord(a.description) ? (str(a.description.standard) ?? str(a.description.short)) : undefined);

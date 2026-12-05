@@ -1,5 +1,5 @@
+import { asNumber, asString, asStringArray, isRecord, type JsonRecord, pruneUndefined } from '@chrischall/mcp-utils';
 import { putInstant } from '../time.js';
-import { compactObject } from '../tools/_shared.js';
 import { formatDistance, formatDuration } from './format.js';
 
 /**
@@ -15,28 +15,17 @@ import { formatDistance, formatDuration } from './format.js';
  * to produce.
  */
 
-export type Rec = Record<string, unknown>;
 
-export function isRecord(v: unknown): v is Rec {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
-}
+export type Rec = JsonRecord;
 
-function str(v: unknown): string | undefined {
-  return typeof v === 'string' && v.trim() !== '' ? v : undefined;
-}
-
-function num(v: unknown): number | undefined {
-  return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
-}
-
+/** The non-blank strings of `v`, or `undefined` when there are none. */
 function strArray(v: unknown): string[] | undefined {
-  if (!Array.isArray(v)) return undefined;
-  const out = v.filter((x): x is string => typeof x === 'string' && x.trim() !== '');
+  const out = asStringArray(v);
   return out.length ? out : undefined;
 }
 
 function lower(v: unknown): string | undefined {
-  return str(v)?.toLowerCase();
+  return asString(v)?.toLowerCase();
 }
 
 /** Apple's `formattedAddressLines` as one line (`"1 Apple Park Way, Cupertino, CA 95014, United States"`). */
@@ -53,15 +42,15 @@ export function oneLineAddress(lines: unknown): string | undefined {
 export function compactPlace(p: unknown): Rec {
   if (!isRecord(p)) throw new Error('a place is not an object');
   const coord = isRecord(p.coordinate) ? p.coordinate : isRecord(p.center) ? p.center : undefined;
-  const out = compactObject({
-    id: str(p.id),
-    name: str(p.name),
-    category: str(p.poiCategory),
-    latitude: num(coord?.latitude),
-    longitude: num(coord?.longitude),
+  const out = pruneUndefined({
+    id: asString(p.id),
+    name: asString(p.name),
+    category: asString(p.poiCategory),
+    latitude: asNumber(coord?.latitude),
+    longitude: asNumber(coord?.longitude),
     address: oneLineAddress(p.formattedAddressLines),
-    countryCode: str(p.countryCode),
-    telephone: str(p.telephone),
+    countryCode: asString(p.countryCode),
+    telephone: asString(p.telephone),
     urls: strArray(p.urls),
   });
   if (out.name === undefined && out.latitude === undefined && out.address === undefined) {
@@ -95,12 +84,12 @@ export function putTravelTimes(target: Rec, durationSeconds: number | undefined,
 
 function compactStep(s: unknown, index: number): Rec | undefined {
   if (!isRecord(s)) throw new Error(`step ${index} is missing or not an object`);
-  const distanceMeters = num(s.distanceMeters);
-  const durationSeconds = num(s.durationSeconds);
-  const instructions = str(s.instructions);
+  const distanceMeters = asNumber(s.distanceMeters);
+  const durationSeconds = asNumber(s.durationSeconds);
+  const instructions = asString(s.instructions);
   // The first step of every route is the start point: no instruction, 0 m.
   if (instructions === undefined && !distanceMeters) return undefined;
-  return compactObject({
+  return pruneUndefined({
     instructions,
     distance: distanceMeters !== undefined ? formatDistance(distanceMeters) : undefined,
     duration: durationSeconds !== undefined ? formatDuration(durationSeconds) : undefined,
@@ -110,11 +99,11 @@ function compactStep(s: unknown, index: number): Rec | undefined {
 
 function compactRoute(r: unknown, steps: unknown[] | undefined, timing: TravelTiming): Rec {
   if (!isRecord(r)) throw new Error('a route is not an object');
-  const distanceMeters = num(r.distanceMeters);
-  const durationSeconds = num(r.durationSeconds);
+  const distanceMeters = asNumber(r.distanceMeters);
+  const durationSeconds = asNumber(r.durationSeconds);
   if (distanceMeters === undefined && durationSeconds === undefined) throw new Error('a route has no distance or duration');
-  const route: Rec = compactObject({
-    name: str(r.name),
+  const route: Rec = pruneUndefined({
+    name: asString(r.name),
     distanceMeters,
     distance: distanceMeters !== undefined ? formatDistance(distanceMeters) : undefined,
     durationSeconds,
@@ -138,7 +127,7 @@ export function compactDirections(raw: unknown, timing: TravelTiming): Rec {
   if (!Array.isArray(routes)) throw new Error('routes is not an array');
   const steps = raw.steps;
   if (steps !== undefined && !Array.isArray(steps)) throw new Error('steps is not an array');
-  return compactObject({
+  return pruneUndefined({
     origin: raw.origin !== undefined ? compactPlace(raw.origin) : undefined,
     destination: raw.destination !== undefined ? compactPlace(raw.destination) : undefined,
     routes: routes.map((r) => compactRoute(r, steps, timing)),
@@ -173,8 +162,8 @@ const ECHO_TOLERANCE_DEG = 1e-4;
 
 function etaPoint(eta: unknown): { latitude: number; longitude: number } | undefined {
   if (!isRecord(eta) || !isRecord(eta.destination)) return undefined;
-  const latitude = num(eta.destination.latitude);
-  const longitude = num(eta.destination.longitude);
+  const latitude = asNumber(eta.destination.latitude);
+  const longitude = asNumber(eta.destination.longitude);
   return latitude !== undefined && longitude !== undefined ? { latitude, longitude } : undefined;
 }
 
@@ -226,13 +215,13 @@ export function matchEtas(etas: readonly unknown[], destinations: readonly EtaDe
 /** One ETA, compact. Throws when it carries neither a distance nor a travel time (a renamed field, not an answer). */
 export function compactEta(m: EtaMatch, timing: TravelTiming): Rec {
   const e = m.eta;
-  const distanceMeters = num(e.distanceMeters);
-  const expected = num(e.expectedTravelTimeSeconds);
-  const staticSeconds = num(e.staticTravelTimeSeconds);
+  const distanceMeters = asNumber(e.distanceMeters);
+  const expected = asNumber(e.expectedTravelTimeSeconds);
+  const staticSeconds = asNumber(e.staticTravelTimeSeconds);
   if (distanceMeters === undefined && expected === undefined && staticSeconds === undefined) {
     throw new Error(`the ETA for destination ${m.destination.index} has no distance or travel time`);
   }
-  const out: Rec = compactObject({
+  const out: Rec = pruneUndefined({
     destinationIndex: m.destination.index,
     destination: m.destination.value,
     distanceMeters,

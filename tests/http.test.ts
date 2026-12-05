@@ -418,6 +418,21 @@ describe('httpRequest — caller cancellation', () => {
   });
 });
 
+describe('httpRequest — cancellation during a retry wait', () => {
+  it('stops waiting as soon as the caller cancels, rather than sleeping out the Retry-After', async () => {
+    fetchMock.mockResolvedValue(res(429, '', { 'retry-after': '10' }));
+    setSleepForTests(() => new Promise(() => {})); // a wait that never ends on its own
+    const ac = new AbortController();
+    const call = withCallSignal(ac.signal, () => rejection(httpRequest({ service: 'music', method: 'GET', url: URL_MUSIC })));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    ac.abort();
+    const err = (await call) as AppleToolError;
+    expect(err.code).toBe('NETWORK_ERROR');
+    expect(err.message).toBe('music: request cancelled by the caller.');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('httpRequest — body read failures', () => {
   it('a read that loses the connection mid-body is NETWORK_ERROR; one that times out is TIMEOUT', async () => {
     fetchMock.mockImplementationOnce(async (_u, init) => brokenBody(200, init));

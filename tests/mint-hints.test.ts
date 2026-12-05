@@ -1,38 +1,17 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { createTestHarness } from '@chrischall/mcp-utils/test';
+import { describe, expect, it } from 'vitest';
+import { expectMintHintContract, listRegisteredTools, mintHintReport, type ListedTool } from '@chrischall/mcp-utils/test';
 import { REGISTRARS } from '../src/registry.js';
 
 /**
  * Context-group hints (`_meta.mint`, the mcp-host context-groups contract),
  * read off `tools/list` — what a host sees — in the mode that registers every
- * tool (an empty environment: every service, APPLE_WRITE_MODE default).
+ * tool (an empty environment: every service, APPLE_WRITE_MODE default). The
+ * contract's shape rules are mcp-utils' (`expectMintHintContract`); the intent
+ * table below is this server's decision.
  */
 
-interface Listed {
-  name: string;
-  inputSchema: { properties?: Record<string, { enum?: unknown[] }> };
-  annotations?: { readOnlyHint?: boolean };
-  _meta?: { mint?: Record<string, unknown> };
-}
-
-let close: (() => Promise<void>) | undefined;
-afterEach(async () => {
-  await close?.();
-  close = undefined;
-});
-
-async function served(): Promise<Listed[]> {
-  const h = await createTestHarness((server) => {
-    for (const register of REGISTRARS) register(server);
-  });
-  close = h.close;
-  const { tools } = await h.client.listTools();
-  return tools as unknown as Listed[];
-}
-
-const DOMAINS = ['school', 'home', 'work', 'family', 'health', 'money', 'travel', 'food'];
-const INTENTS = ['whats-new', 'whats-due', 'whats-on', 'lookup', 'turn-on-off', 'send', 'change', 'other'];
-const KEYS = ['domain', 'intent', 'canonical', 'subject', 'when', 'aliases'];
+const served = (): Promise<ListedTool[]> => listRegisteredTools(REGISTRARS);
+const REPORT_OPTIONS = { prefix: 'apple', domain: 'family' } as const;
 
 /** The intent every tool declares — this table is the assertion, so a new tool cannot skip the decision. */
 const EXPECTED_INTENT: Record<string, string> = {
@@ -104,64 +83,20 @@ const EXPECTED_INTENT: Record<string, string> = {
 };
 
 describe('_meta.mint on every served tool', () => {
-  it('names every served tool except the healthcheck, so a new tool cannot skip the decision', async () => {
-    const names = (await served()).map((t) => t.name).filter((n) => n !== 'apple_healthcheck');
-    expect(names.sort()).toEqual(Object.keys(EXPECTED_INTENT).sort());
+  it('meets the host contract: every tool but apple_healthcheck hinted, domain family, at most one canonical per intent', async () => {
+    const tools = await served();
+    expectMintHintContract(tools, REPORT_OPTIONS);
+    expect(tools.find((t) => t.name === 'apple_healthcheck')?._meta?.mint).toBeUndefined();
   });
 
-  it('leaves apple_healthcheck unhinted (it joins no group)', async () => {
-    const hc = (await served()).find((t) => t.name === 'apple_healthcheck');
-    expect(hc).toBeDefined();
-    expect(hc?._meta?.mint).toBeUndefined();
-  });
-
-  it('every other tool declares domain family and its intent', async () => {
-    for (const t of await served()) {
-      if (t.name === 'apple_healthcheck') continue;
-      const mint = t._meta?.mint;
-      expect(mint, t.name).toBeDefined();
-      expect(mint!.domain, t.name).toBe('family');
-      expect(mint!.intent, t.name).toBe(EXPECTED_INTENT[t.name]);
-    }
-  });
-
-  it('every hint is shaped per the host contract', async () => {
-    for (const t of await served()) {
-      const mint = t._meta?.mint;
-      if (!mint) continue;
-      expect(Object.keys(mint).filter((k) => !KEYS.includes(k)), t.name).toEqual([]);
-      expect(DOMAINS, t.name).toContain(mint.domain);
-      expect(INTENTS, t.name).toContain(mint.intent);
-      const props = t.inputSchema.properties ?? {};
-      if ('canonical' in mint) {
-        expect(mint.canonical, t.name).toBe(true);
-        expect(t.annotations?.readOnlyHint, `${t.name} is canonical, so it must be a read`).toBe(true);
-        expect(['whats-new', 'whats-due', 'whats-on'], t.name).toContain(mint.intent);
-      }
-      if ('subject' in mint) expect(props, t.name).toHaveProperty(mint.subject as string);
-      if ('when' in mint) {
-        const when = mint.when as Record<string, unknown>;
-        expect(Object.keys(when).sort(), t.name).toEqual(['end', 'start']);
-        expect(props, t.name).toHaveProperty(when.start as string);
-        expect(props, t.name).toHaveProperty(when.end as string);
-      }
-      if ('aliases' in mint) {
-        const aliases = mint.aliases as string[];
-        expect(aliases.length, t.name).toBeGreaterThan(0);
-        expect(aliases.length, t.name).toBeLessThanOrEqual(8);
-        for (const a of aliases) {
-          expect(a.length, t.name).toBeLessThanOrEqual(40);
-          expect(a, t.name).toBe(a.toLowerCase());
-        }
-      }
-    }
+  it('declares each tool\'s intent per the table, which names every served tool, so a new tool cannot skip the decision', async () => {
+    const { byIntent } = mintHintReport(await served(), REPORT_OPTIONS);
+    const actual = Object.fromEntries(Object.entries(byIntent).flatMap(([intent, names]) => names.map((n) => [n, intent])));
+    expect(actual).toEqual(EXPECTED_INTENT);
   });
 
   it('marks exactly one tool canonical: the calendar event list, for whats-on', async () => {
-    const canonical = (await served())
-      .filter((t) => t._meta?.mint?.canonical === true)
-      .map((t) => [t.name, t._meta!.mint!.intent]);
-    expect(canonical).toEqual([['apple_calendar_list_events', 'whats-on']]);
+    expect(mintHintReport(await served(), REPORT_OPTIONS).canonical).toEqual(['apple_calendar_list_events']);
   });
 
   it('the event list names its range arguments, no subject, and offers view: brief', async () => {
@@ -173,11 +108,11 @@ describe('_meta.mint on every served tool', () => {
       when: { start: 'fromDate', end: 'toDate' },
       aliases: ['calendar', 'schedule', 'appointments', 'events', 'plans', 'busy'],
     });
-    expect(t.inputSchema.properties?.view?.enum).toEqual(['compact', 'full', 'brief']);
+    expect((t.inputSchema?.properties?.view as { enum?: unknown[] } | undefined)?.enum).toEqual(['compact', 'full', 'brief']);
   });
 
   it('search keeps its own views — brief is the canonical read\'s alone', async () => {
     const t = (await served()).find((x) => x.name === 'apple_calendar_search_events')!;
-    expect(t.inputSchema.properties?.view?.enum).toEqual(['compact', 'full']);
+    expect((t.inputSchema?.properties?.view as { enum?: unknown[] } | undefined)?.enum).toEqual(['compact', 'full']);
   });
 });

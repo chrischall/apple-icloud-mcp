@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { textOf } from '@chrischall/mcp-utils/test';
+import type { CallToolResult } from '@modelcontextprotocol/server';
 import { captureTools, useMailEnv } from './harness.js';
 import { startLoopbackImap, type LoopbackImap } from './loopback-imap.js';
 import { rfc822 } from './fake-imap.js';
@@ -20,7 +22,7 @@ async function call(name: string, args: Record<string, unknown>): Promise<{ json
   srv ??= await startLoopbackImap();
   const tools = captureTools({ createImapClient: srv.factory });
   const r = await tools.get(name)?.cb(args, {});
-  return { json: JSON.parse(r?.content[0]?.text as string), isError: r?.isError === true };
+  return { json: JSON.parse(textOf(r as CallToolResult)), isError: r?.isError === true };
 }
 
 describe('real imapflow on the wire', () => {

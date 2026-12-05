@@ -1,3 +1,4 @@
+import { pruneUndefined } from '@chrischall/mcp-utils';
 import { randomUUID } from 'node:crypto';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
@@ -7,8 +8,8 @@ import { InvalidArgumentError, UnconfirmedWriteError, errorMessage } from '../er
 import { MAX_RESPONSE_BYTES } from '../http.js';
 import { formatDateOnly, parseDateInput, putInstant } from '../time.js';
 import { CONFIRM_NOTE, confirmTokenParam, confirmWrite, stateRevision } from '../tools/_confirm.js';
-import { ANNOTATIONS, compactObject, defineTool, jsonResponse, limitParam, offsetParam, pageInfo, pagedResponse } from '../tools/_shared.js';
-import { CONTACTS_ALIASES, familyHint } from '../tools/hints.js';
+import { ANNOTATIONS, defineTool, jsonResponse, limitParam, offsetParam, pageInfo, pagedResponse } from '../tools/_shared.js';
+import { CONTACTS_ALIASES, familyMeta } from '../tools/hints.js';
 import {
   contactNotFound,
   fetchCard,
@@ -265,20 +266,20 @@ function membersOf(book: Book, groups: readonly CardEntry[]): CardEntry[] {
 
 function summaryRow(e: CardEntry): Record<string, unknown> {
   const v = e.view;
-  return compactObject({
+  return pruneUndefined({
     id: e.id,
     name: v.name,
     organization: v.organization,
     jobTitle: v.jobTitle,
-    emails: v.emails.map((x) => compactObject({ value: x.value, label: x.label })),
-    phones: v.phones.map((x) => compactObject({ value: x.value, label: x.label })),
+    emails: v.emails.map((x) => pruneUndefined({ value: x.value, label: x.label })),
+    phones: v.phones.map((x) => pruneUndefined({ value: x.value, label: x.label })),
   });
 }
 
 /** The full record of one contact, as `apple_contacts_get` and the write tools return it. */
 export function contactDetail(entry: CardEntry, zone: string, groups?: string[]): Record<string, unknown> {
   const v = entry.view;
-  const out: Record<string, unknown> = compactObject({
+  const out: Record<string, unknown> = pruneUndefined({
     id: entry.id,
     name: v.name,
     givenName: v.givenName,
@@ -457,7 +458,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
     name: 'apple_contacts_search',
     service: 'contacts',
     access: 'read',
-    mint: familyHint('lookup', { aliases: CONTACTS_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: CONTACTS_ALIASES }),
     title: 'Search iCloud Contacts',
     description:
       'Search the user\'s iCloud Contacts (address book) by name, nickname, company, job title, email, or phone number ' +
@@ -538,7 +539,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
     name: 'apple_contacts_get',
     service: 'contacts',
     access: 'read',
-    mint: familyHint('lookup', { aliases: CONTACTS_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: CONTACTS_ALIASES }),
     title: 'Get an iCloud contact',
     description:
       'Get one iCloud contact in full by id (from apple_contacts_search): names, organization, job title, emails, phones, ' +
@@ -564,7 +565,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
     name: 'apple_contacts_list_groups',
     service: 'contacts',
     access: 'read',
-    mint: familyHint('lookup', { aliases: CONTACTS_ALIASES }),
+    _meta: familyMeta('lookup', { aliases: CONTACTS_ALIASES }),
     title: 'List iCloud contact groups',
     description:
       'List the contact groups in iCloud Contacts (e.g. Family, Work): each group\'s id, name and member count. Pass a ' +
@@ -593,7 +594,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
     name: 'apple_contacts_create',
     service: 'contacts',
     access: 'additive',
-    mint: familyHint('change', { aliases: CONTACTS_ALIASES }),
+    _meta: familyMeta('change', { aliases: CONTACTS_ALIASES }),
     title: 'Create an iCloud contact',
     description:
       'Create a new contact in iCloud Contacts. Needs a givenName, familyName or organization; optional middleName, ' +
@@ -659,7 +660,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
     name: 'apple_contacts_update',
     service: 'contacts',
     access: 'all',
-    mint: familyHint('change', { aliases: CONTACTS_ALIASES }),
+    _meta: familyMeta('change', { aliases: CONTACTS_ALIASES }),
     title: 'Edit an iCloud contact',
     description:
       'Edit an existing iCloud contact in place. Scalar fields (givenName, familyName, middleName, nickname, organization, ' +
@@ -728,7 +729,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
       const before = current.view;
       const after = readContact(card);
       const scalarFieldsChanged = (['name', ...SCALAR_KEYS] as const).filter((f) => before[f] !== after[f]);
-      const scalarChanges = scalarFieldsChanged.map((f) => compactObject({ field: f, before: before[f], after: after[f] }));
+      const scalarChanges = scalarFieldsChanged.map((f) => pruneUndefined({ field: f, before: before[f], after: after[f] }));
       const applied = outcomes.filter((o) => o.status === 'applied');
       const noops = outcomes.filter((o) => o.status === 'no-op');
       const zone = getDisplayTimeZone();
@@ -768,7 +769,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
     name: 'apple_contacts_delete',
     service: 'contacts',
     access: 'all',
-    mint: familyHint('change', { aliases: CONTACTS_ALIASES }),
+    _meta: familyMeta('change', { aliases: CONTACTS_ALIASES }),
     title: 'Delete an iCloud contact',
     description:
       'Permanently delete one contact from iCloud Contacts (on every device) by id. The preview shows its name, ' +
@@ -780,7 +781,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
       const current = await fetchCard(session, normalizeId(args.contactId), deps);
       refuseGroup(current);
       const { id, view: v } = current;
-      const preview = compactObject({
+      const preview = pruneUndefined({
         Contact: v.name,
         Organization: v.organization,
         'Job title': v.jobTitle,

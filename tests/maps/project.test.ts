@@ -4,7 +4,6 @@ import {
   compactEta,
   compactPlace,
   compactPlaces,
-  isRecord,
   matchEtas,
   oneLineAddress,
   putTravelTimes,
@@ -28,13 +27,6 @@ const APPLE_PARK = {
 };
 
 describe('small helpers', () => {
-  it('isRecord', () => {
-    expect(isRecord({})).toBe(true);
-    expect(isRecord([])).toBe(false);
-    expect(isRecord(null)).toBe(false);
-    expect(isRecord('x')).toBe(false);
-  });
-
   it('oneLineAddress joins lines and collapses double spaces', () => {
     expect(oneLineAddress(APPLE_PARK.formattedAddressLines)).toBe('Apple Park Way, Cupertino, CA 95014, United States');
     expect(oneLineAddress([])).toBeUndefined();

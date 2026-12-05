@@ -3,10 +3,9 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { McpToolError } from '@chrischall/mcp-utils';
 import { createTestHarness } from '@chrischall/mcp-utils/test';
 import { z } from 'zod';
-import { familyHint } from '../../src/tools/hints.js';
+import { familyMeta } from '../../src/tools/hints.js';
 import {
   ANNOTATIONS,
-  compactObject,
   defineTool,
   jsonErrorResponse,
   jsonResponse,
@@ -55,7 +54,7 @@ describe('defineTool', () => {
       description: 'Does a thing.',
       inputSchema: schema,
       annotations: ANNOTATIONS.read,
-      mint: null,
+      _meta: null,
       handler,
     });
     expect(ok).toBe(true);
@@ -68,23 +67,23 @@ describe('defineTool', () => {
 
   it('publishes a context-group hint as _meta.mint, and no _meta at all for a null hint', () => {
     const { server, tools } = fakeServer();
-    const mint = familyHint('lookup', { aliases: ['weather'] });
-    defineTool(server, { name: 'h', service: 'weather', access: 'read', description: 'd', inputSchema: schema, annotations: ANNOTATIONS.read, mint, handler: async () => jsonResponse({}) });
+    const _meta = familyMeta('lookup', { aliases: ['weather'] });
+    defineTool(server, { name: 'h', service: 'weather', access: 'read', description: 'd', inputSchema: schema, annotations: ANNOTATIONS.read, _meta, handler: async () => jsonResponse({}) });
     expect(tools.get('h')!.cfg._meta).toEqual({ mint: { domain: 'family', intent: 'lookup', aliases: ['weather'] } });
-    defineTool(server, { name: 'n', service: 'weather', access: 'read', description: 'd', inputSchema: schema, annotations: ANNOTATIONS.read, mint: null, handler: async () => jsonResponse({}) });
+    defineTool(server, { name: 'n', service: 'weather', access: 'read', description: 'd', inputSchema: schema, annotations: ANNOTATIONS.read, _meta: null, handler: async () => jsonResponse({}) });
     expect('_meta' in tools.get('n')!.cfg).toBe(false);
   });
 
   it('omits the title when none is given', () => {
     const { server, tools } = fakeServer();
-    defineTool(server, { name: 't', service: 'maps', access: 'read', description: 'd', inputSchema: schema, annotations: ANNOTATIONS.read, mint: null, handler: async () => jsonResponse({}) });
+    defineTool(server, { name: 't', service: 'maps', access: 'read', description: 'd', inputSchema: schema, annotations: ANNOTATIONS.read, _meta: null, handler: async () => jsonResponse({}) });
     expect('title' in tools.get('t')!.cfg).toBe(false);
   });
 
   it('does not register a tool whose service is disabled by APPLE_SERVICES — but always registers core tools', () => {
     process.env.APPLE_SERVICES = 'maps';
     const { server, tools } = fakeServer();
-    const base = { description: 'd', inputSchema: schema, annotations: ANNOTATIONS.read, mint: null, handler: async () => jsonResponse({}) };
+    const base = { description: 'd', inputSchema: schema, annotations: ANNOTATIONS.read, _meta: null, handler: async () => jsonResponse({}) };
     expect(defineTool(server, { ...base, name: 'music_tool', service: 'music', access: 'read' })).toBe(false);
     expect(defineTool(server, { ...base, name: 'maps_tool', service: 'maps', access: 'read' })).toBe(true);
     expect(defineTool(server, { ...base, name: 'core_tool', service: 'core', access: 'read' })).toBe(true);
@@ -92,7 +91,7 @@ describe('defineTool', () => {
   });
 
   it('does not register a write the write mode forbids (structural gate)', () => {
-    const base = { description: 'd', inputSchema: schema, mint: null, handler: async () => jsonResponse({}) };
+    const base = { description: 'd', inputSchema: schema, _meta: null, handler: async () => jsonResponse({}) };
     for (const [mode, expected] of [
       ['none', ['r']],
       ['additive', ['r', 'a']],
@@ -117,7 +116,7 @@ describe('defineTool', () => {
       description: 'd',
       inputSchema: schema,
       annotations: ANNOTATIONS.read,
-      mint: null,
+      _meta: null,
       handler: async () => {
         throw new UpstreamError('calendar', 500, 'broke with app-pw-abcd-efgh');
       },
@@ -136,7 +135,7 @@ describe('defineTool', () => {
         description: 'Echo.',
         inputSchema: schema,
         annotations: ANNOTATIONS.read,
-        mint: null,
+        _meta: null,
         handler: async (args) => jsonResponse({ id: args.id }),
       });
     });
@@ -321,9 +320,5 @@ describe('paging', () => {
     expect(Object.keys(pagedResponse(pageInfo({ offset: 0, limit: 1, returned: 0, total: 0 }), 'items', []))).toEqual([
       'returned', 'total', 'offset', 'limit', 'nextOffset', 'hasMore', 'items',
     ]);
-  });
-
-  it('compactObject drops only undefined', () => {
-    expect(compactObject({ a: undefined, b: null, c: 0, d: '', e: false, f: 'x' })).toEqual({ b: null, c: 0, d: '', e: false, f: 'x' });
   });
 });
