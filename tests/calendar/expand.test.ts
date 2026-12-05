@@ -539,7 +539,7 @@ describe('rules that cannot be walked', () => {
   it('names the other instances an exclusion would also remove, and gives up loudly past its bound', () => {
     const p = parts(...NY_TZ, ...vevent('UID:ax', 'DTSTART;TZID=America/New_York:20261021T000000', 'DURATION:PT1M', 'RRULE:FREQ=HOURLY;COUNT=200', 'RDATE;VALUE=DATE:20261023'));
     const master = p.master as Component;
-    const midnight = ICAL.Time.fromData({ year: 2026, month: 10, day: 23, hour: 0, minute: 0, second: 0, isDate: false }, master.getFirstPropertyValue('dtstart').zone);
+    const midnight = ICAL.Time.fromData({ year: 2026, month: 10, day: 23, hour: 0, minute: 0, second: 0, isDate: false }, (master.getFirstPropertyValue('dtstart') as ICAL.Time).zone);
     expect(alsoExcluded(master, midnight, '2026-10-23', d('2026-10-23T04:00:00Z'), NY)).toEqual(['2026-10-23T04:00:00Z']);
     expect(() => alsoExcluded(master, midnight, '2026-10-23', d('2026-10-23T04:00:00Z'), NY, 10)).toThrow(/the occurrences next to 2026-10-23 could not be located/);
     // A series of one kind only has nothing to collide with.

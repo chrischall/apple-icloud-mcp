@@ -298,7 +298,7 @@ describe('time zones', () => {
     expect(skippedWall(gap)).toBe(true);
     expect(instantOf(gap, NY).toISOString()).toBe('2027-03-14T06:30:00.000Z');
     expect(rfcInstantOf(gap, NY).toISOString()).toBe('2027-03-14T07:30:00.000Z');
-    for (const plain of [at('2027-03-14T03:30:00'), at('2026-11-01T01:30:00'), ICAL.Time.fromString('2027-03-14T02:30:00Z'), ICAL.Time.fromString('2027-03-14T02:30:00'), dateValue('2027-03-14')]) {
+    for (const plain of [at('2027-03-14T03:30:00'), at('2026-11-01T01:30:00'), ICAL.Time.fromDateTimeString('2027-03-14T02:30:00Z'), ICAL.Time.fromDateTimeString('2027-03-14T02:30:00'), dateValue('2027-03-14')]) {
       expect(skippedWall(plain)).toBe(false);
       expect(rfcInstantOf(plain, NY).getTime()).toBe(instantOf(plain, NY).getTime());
     }

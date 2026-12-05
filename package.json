@@ -45,13 +45,13 @@
   },
   "scripts": {
     "build": "tsc && npm run bundle",
-    "bundle": "node scripts/third-party-notices.mjs && esbuild src/index.ts --bundle --platform=node --format=esm --external:dotenv --banner:js='import { createRequire as __createRequire } from \"module\"; const require = __createRequire(import.meta.url);' --footer:js='/*! Bundled third-party code keeps its own licenses; see THIRD_PARTY_NOTICES.md. ical.js is MPL-2.0 (source: https://github.com/kewisch/ical.js), timezones-ical-library is Apache-2.0. */' --outfile=dist/bundle.js",
+    "bundle": "node scripts/third-party-notices.mjs && mcp-utils-bundle --no-zod-alias --footer '/*! Bundled third-party code keeps its own licenses; see THIRD_PARTY_NOTICES.md. ical.js is MPL-2.0 (source: https://github.com/kewisch/ical.js), timezones-ical-library is Apache-2.0. */'",
     "dev": "node --env-file=.env dist/index.js",
     "notices": "node scripts/third-party-notices.mjs",
     "test": "npm run typecheck && vitest run",
     "test:coverage": "npm run typecheck && vitest run --coverage",
     "test:watch": "vitest",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.test.json"
   },
   "dependencies": {
     "@chrischall/mcp-utils": "^3.13.0",

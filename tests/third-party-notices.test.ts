@@ -95,7 +95,7 @@ describe('THIRD_PARTY_NOTICES.md', () => {
   });
 
   it('is exactly what the generator produces from the installed tree (no hand edits, no stale texts)', async () => {
-    const { renderNotices } = (await import('../scripts/third-party-notices.mjs')) as { renderNotices: (root: string) => string };
+    const { renderNotices } = (await import('../scripts/third-party-notices.mjs' as string)) as { renderNotices: (root: string) => string };
     expect(renderNotices(ROOT) === NOTICES, 'THIRD_PARTY_NOTICES.md is stale: run `npm run notices` (or `npm run build`) and commit it').toBe(true);
   });
 
@@ -105,7 +105,7 @@ describe('THIRD_PARTY_NOTICES.md', () => {
     expect(pkg.scripts.notices).toBe('node scripts/third-party-notices.mjs');
     // In the script body, not a `prebundle` hook: npm skips pre/post hooks under ignore-scripts.
     // A Dependabot bump never runs `npm run notices`; CI and the publish job do run the build.
-    expect(pkg.scripts.bundle).toMatch(/^node scripts\/third-party-notices\.mjs && esbuild /);
+    expect(pkg.scripts.bundle).toMatch(/^node scripts\/third-party-notices\.mjs && mcp-utils-bundle /);
     expect(pkg.scripts.build).toContain('npm run bundle');
   });
 });

@@ -1,6 +1,8 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo, Socket } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { textOf } from '@chrischall/mcp-utils/test';
+import type { CallToolResult } from '@modelcontextprotocol/server';
 import { callConfirmed, type GatedHandler } from '../tools/_confirm-helpers.js';
 import { captureTools, useMailEnv } from './harness.js';
 
@@ -33,7 +35,7 @@ describe('default factories', () => {
   it('IMAP goes through the proxy to imap.mail.me.com:993 and a refusal is a network error', async () => {
     const tools = captureTools();
     const r = await tools.get('apple_mail_list_mailboxes')?.cb({}, {});
-    const out = JSON.parse(r?.content[0]?.text as string);
+    const out = JSON.parse(textOf(r as CallToolResult));
     expect(r?.isError).toBe(true);
     expect(out.error).toMatchObject({ code: 'NETWORK_ERROR', service: 'mail' });
     expect(out.error.hint).toMatch(/egress allowlist/);
