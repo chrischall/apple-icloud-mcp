@@ -22,7 +22,7 @@ MPL-2.0 is a file-level license: it covers ical.js's own files and does not exte
 
 | Package | Version | License | Source |
 |---|---|---|---|
-| @chrischall/mcp-utils | 3.11.0 | MIT | https://github.com/chrischall/mcp-utils |
+| @chrischall/mcp-utils | 3.13.0 | MIT | https://github.com/chrischall/mcp-utils |
 | @emnapi/core | 2.0.0-beta.2 | MIT | — |
 | @emnapi/runtime | 2.0.0-beta.2 | MIT | — |
 | @emnapi/wasi-threads | 2.2.0 | MIT | — |
@@ -120,7 +120,7 @@ MPL-2.0 is a file-level license: it covers ical.js's own files and does not exte
 
 ## License and notice texts
 
-### @chrischall/mcp-utils@3.11.0
+### @chrischall/mcp-utils@3.13.0
 
 - License: MIT
 - Source: https://github.com/chrischall/mcp-utils
