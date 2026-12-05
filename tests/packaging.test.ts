@@ -1,13 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkPackaging, checkReleaseFiles } from '@chrischall/mcp-utils/test';
 
-const read = (p: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../${p}`, import.meta.url)), 'utf8'));
-const text = (p: string) => readFileSync(fileURLToPath(new URL(`../${p}`, import.meta.url)), 'utf8');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const text = (p: string) => readFileSync(join(ROOT, p), 'utf8');
+const read = (p: string) => JSON.parse(text(p));
 
 describe('packaging', () => {
-  it('keeps the server.json description within the MCP Registry limit (100 chars → 422 otherwise)', () => {
-    expect(read('server.json').description.length).toBeLessThanOrEqual(100);
+  it('meets the fleet publish invariants (server.json ≤ 100 chars and schema, files, plugin mcpServers, .mcp.json, manifest schema)', () => {
+    // mint.yaml (mcp-host reads it from the published package) is required when present; the notices must ship too.
+    expect(checkPackaging({ root: ROOT, requireFiles: ['THIRD_PARTY_NOTICES.md'] })).toEqual([]);
+  });
+
+  it('keeps every version-bearing file on one version, each registered with release-please', () => {
+    expect(checkReleaseFiles({ root: ROOT, versionFiles: ['src/version.ts'] })).toEqual([]);
   });
 
   it('publishes unscoped under the repo name, like the rest of the fleet, with the registry name to match', () => {
@@ -22,30 +30,6 @@ describe('packaging', () => {
 
   it('names the bin after the package', () => {
     expect(Object.keys(read('package.json').bin)).toEqual(['apple-icloud-mcp']);
-  });
-
-  it('ships mint.yaml (mcp-host reads it from the published package)', () => {
-    expect(read('package.json').files).toContain('mint.yaml');
-  });
-
-  it('keeps every version-bearing file on one version', () => {
-    const v = read('package.json').version;
-    const server = read('server.json');
-    const market = read('.claude-plugin/marketplace.json');
-    expect(read('manifest.json').version).toBe(v);
-    expect(server.version).toBe(v);
-    for (const p of server.packages) expect(p.version).toBe(v);
-    expect(read('.claude-plugin/plugin.json').version).toBe(v);
-    expect(market.metadata.version).toBe(v);
-    for (const p of market.plugins) expect(p.version).toBe(v);
-    expect(read('.release-please-manifest.json')['.']).toBe(v);
-  });
-
-  it('declares the plugin MCP config under mcpServers (Claude Code ignores an `mcp` key) and the file exists', () => {
-    const plugin = read('.claude-plugin/plugin.json');
-    expect(plugin).not.toHaveProperty('mcp');
-    expect(plugin.mcpServers).toBe('./.mcp.json');
-    expect(existsSync(fileURLToPath(new URL(`../${plugin.mcpServers}`, import.meta.url)))).toBe(true);
   });
 
   it('never uses the AWS_ environment prefix (that namespace belongs to the Amazon SDK)', () => {
