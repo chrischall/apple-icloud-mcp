@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.6.0](https://github.com/chrischall/apple-icloud-mcp/compare/v0.5.0...v0.6.0) (2026-12-05)
+
+
+### Features
+
+* **server:** send setup prerequisites and workflows as MCP server instructions ([#87](https://github.com/chrischall/apple-icloud-mcp/issues/87)) ([e44980a](https://github.com/chrischall/apple-icloud-mcp/commit/e44980a9101a29a130fc66adfdcc6b9bd99b5027))
+
+
+### Bug Fixes
+
+* adopt mcp-utils 3.13 shared kit (brief view, mint hints, bridge port) ([#88](https://github.com/chrischall/apple-icloud-mcp/issues/88)) ([eff7148](https://github.com/chrischall/apple-icloud-mcp/commit/eff71487f2a2bdaefde79e0b6d5cfe806d7faf36))
+* **deps:** bump cross-spawn ([#86](https://github.com/chrischall/apple-icloud-mcp/issues/86)) ([52807cf](https://github.com/chrischall/apple-icloud-mcp/commit/52807cf3e2247f98ae2ae88de6636f700d7b3b86))
+* **deps:** bump mcp-utils to 3.13.1 and address 3.13 kit review follow-ups ([#90](https://github.com/chrischall/apple-icloud-mcp/issues/90)) ([d88651f](https://github.com/chrischall/apple-icloud-mcp/commit/d88651f78ffefa1c1aa9a1c8321da8bc19c93b83))
+* **deps:** bump nodemailer ([#92](https://github.com/chrischall/apple-icloud-mcp/issues/92)) ([8fcf558](https://github.com/chrischall/apple-icloud-mcp/commit/8fcf5589091db5295f19590f5f3e78c685a41d9c))
+* **deps:** bump the production-dependencies group across 1 directory with 5 updates ([#77](https://github.com/chrischall/apple-icloud-mcp/issues/77)) ([13fa8db](https://github.com/chrischall/apple-icloud-mcp/commit/13fa8db43f6a082a2a684d026e07f1ddc36a120b))
+* **deps:** bump the production-dependencies group with 2 updates ([#84](https://github.com/chrischall/apple-icloud-mcp/issues/84)) ([899aeaa](https://github.com/chrischall/apple-icloud-mcp/commit/899aeaa490a1ef16b0cbf161e6a8cc19350d7a55))
+* **deps:** bump the production-dependencies group with 3 updates ([#81](https://github.com/chrischall/apple-icloud-mcp/issues/81)) ([4eb9da5](https://github.com/chrischall/apple-icloud-mcp/commit/4eb9da517b3f162ed93380e941b7820ca5a99d96))
+* **deps:** bump timezones-ical-library ([#78](https://github.com/chrischall/apple-icloud-mcp/issues/78)) ([c6db247](https://github.com/chrischall/apple-icloud-mcp/commit/c6db247a016909036559c7f3e281d6e70b1107a9))
+
 ## [0.5.0](https://github.com/chrischall/apple-icloud-mcp/compare/v0.4.0...v0.5.0) (2026-11-11)
 
 
