@@ -240,10 +240,3 @@ export function pagedResponse(
 ): Record<string, unknown> {
   return { ...page, ...extra, [key]: items };
 }
-
-/** Drop `undefined` members so optional fields are ABSENT rather than null (an absent field is not a claim). */
-export function compactObject<T extends Record<string, unknown>>(obj: T): Partial<T> {
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(obj)) if (v !== undefined) out[k] = v;
-  return out as Partial<T>;
-}

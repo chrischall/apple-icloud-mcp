@@ -1,8 +1,9 @@
+import { pruneUndefined } from '@chrischall/mcp-utils';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { accessAllowed, getDisplayTimeZone } from '../config.js';
 import { AppleToolError, InvalidArgumentError, UnconfirmedWriteError, errorMessage } from '../errors.js';
-import { ANNOTATIONS, compactObject, defineTool, jsonResponse } from '../tools/_shared.js';
+import { ANNOTATIONS, defineTool, jsonResponse } from '../tools/_shared.js';
 import { MUSIC_ALIASES, familyMeta } from '../tools/hints.js';
 import { requireData, type AppleDoc, type MusicClient, type MusicSession } from './client.js';
 import { head, notesField, uniq } from './common.js';
@@ -146,12 +147,12 @@ export function registerLibraryWriteTools(server: McpServer, client: () => Music
       if (parent !== undefined && parent !== ROOT_FOLDER_ID) await readFolder(s, parent);
       const first = refs.slice(0, TRACK_WRITE_BATCH);
       const rest = refs.slice(TRACK_WRITE_BATCH);
-      const relationships = compactObject({
+      const relationships = pruneUndefined({
         tracks: first.length > 0 ? { data: first } : undefined,
         parent: parent !== undefined ? { data: [{ id: parent, type: 'library-playlist-folders' }] } : undefined,
       });
       const body = {
-        attributes: compactObject({ name: args.name, description: args.description, isPublic: args.isPublic }),
+        attributes: pruneUndefined({ name: args.name, description: args.description, isPublic: args.isPublic }),
         ...(Object.keys(relationships).length > 0 ? { relationships } : {}),
       };
       const sentAt = s.client.now();

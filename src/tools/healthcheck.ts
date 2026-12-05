@@ -1,5 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/server';
-import { readEnvVar } from '@chrischall/mcp-utils';
+import { readEnvVar, withTimeoutOr } from '@chrischall/mcp-utils';
 import { z } from 'zod';
 import { SERVICES, getDisplayTimeZone, getEnabledServices, getWriteMode, isValidTimeZone, type ServiceName } from '../config.js';
 import { errorMessage } from '../errors.js';
@@ -143,33 +143,23 @@ async function runProbes(probes: readonly HealthProbe[]): Promise<ServiceHealth[
 }
 
 async function runWithTimeout(probe: HealthProbe): Promise<ServiceHealth> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<ServiceHealth>((resolve) => {
-    timer = setTimeout(
-      () =>
-        resolve({
-          service: probe.service,
-          configured: true,
-          ok: false,
-          error: { code: 'TIMEOUT', message: `The ${probe.service} check did not finish within ${PROBE_TIMEOUT_MS / 1000} s.` },
-          hint: 'Apple may be slow or unreachable from this host. Try again, and check the egress allowlist on a hosted deployment.',
-        }),
-      PROBE_TIMEOUT_MS,
-    );
-  });
-  try {
-    return await Promise.race([
-      probe.check().catch(
-        (err: unknown): ServiceHealth => ({
-          service: probe.service,
-          configured: true,
-          ok: false,
-          error: { code: 'INTERNAL_ERROR', message: errorMessage(err) },
-        }),
-      ),
-      timeout,
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
+  const timedOut: ServiceHealth = {
+    service: probe.service,
+    configured: true,
+    ok: false,
+    error: { code: 'TIMEOUT', message: `The ${probe.service} check did not finish within ${PROBE_TIMEOUT_MS / 1000} s.` },
+    hint: 'Apple may be slow or unreachable from this host. Try again, and check the egress allowlist on a hosted deployment.',
+  };
+  return withTimeoutOr(
+    probe.check().catch(
+      (err: unknown): ServiceHealth => ({
+        service: probe.service,
+        configured: true,
+        ok: false,
+        error: { code: 'INTERNAL_ERROR', message: errorMessage(err) },
+      }),
+    ),
+    PROBE_TIMEOUT_MS,
+    timedOut,
+  );
 }

@@ -6,7 +6,6 @@ import { z } from 'zod';
 import { familyMeta } from '../../src/tools/hints.js';
 import {
   ANNOTATIONS,
-  compactObject,
   defineTool,
   jsonErrorResponse,
   jsonResponse,
@@ -321,9 +320,5 @@ describe('paging', () => {
     expect(Object.keys(pagedResponse(pageInfo({ offset: 0, limit: 1, returned: 0, total: 0 }), 'items', []))).toEqual([
       'returned', 'total', 'offset', 'limit', 'nextOffset', 'hasMore', 'items',
     ]);
-  });
-
-  it('compactObject drops only undefined', () => {
-    expect(compactObject({ a: undefined, b: null, c: 0, d: '', e: false, f: 'x' })).toEqual({ b: null, c: 0, d: '', e: false, f: 'x' });
   });
 });

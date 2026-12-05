@@ -1,4 +1,4 @@
-import { parseLenient, projectOrRaw } from '@chrischall/mcp-utils';
+import { isRecord, parseLenient, projectOrRaw } from '@chrischall/mcp-utils';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { getDisplayTimeZone } from '../config.js';
@@ -16,7 +16,7 @@ import {
   isLibraryPlaylistId,
   type CatalogType,
 } from './ids.js';
-import { LABEL, attrs, compactResource, isRecord, nameOf, projectList, putDate, resourceName, str, type AppleResource } from './project.js';
+import { LABEL, attrs, compactResource, nameOf, projectList, putDate, resourceName, str, type AppleResource } from './project.js';
 import { MAX_TRACKS_READ, folderIdArg, readFolderChildren, readLibraryPlaylist, readLibraryTracks } from './playlists.js';
 import { PLAYLIST_WRITE_TTL_MS, trackRevision } from './write-log.js';
 

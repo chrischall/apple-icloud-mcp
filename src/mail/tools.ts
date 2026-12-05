@@ -1,3 +1,4 @@
+import { pruneUndefined } from '@chrischall/mcp-utils';
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { FetchMessageObject, SearchObject } from 'imapflow';
 import { z } from 'zod';
@@ -6,7 +7,7 @@ import { AppleToolError, InvalidArgumentError, TransportError, UnconfirmedWriteE
 import { assertNotLatched } from '../icloud-auth.js';
 import { formatInstant, parseDateInput, putInstant } from '../time.js';
 import { CONFIRM_NOTE, confirmTokenParam, confirmWrite, stateRevision } from '../tools/_confirm.js';
-import { ANNOTATIONS, compactObject, defineTool, jsonResponse, limitParam, offsetParam, pageInfo, pagedResponse } from '../tools/_shared.js';
+import { ANNOTATIONS, defineTool, jsonResponse, limitParam, offsetParam, pageInfo, pagedResponse } from '../tools/_shared.js';
 import { MAIL_ALIASES, familyMeta } from '../tools/hints.js';
 import {
   SMTP_HOST,
@@ -310,7 +311,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
           list.map((m) => {
             // LIST attributes are case-insensitive (\\NoSelect is common) and imapflow passes them through as sent.
             const selectable = ![...m.flags].some((f) => /^\\(noselect|nonexistent)$/i.test(f));
-            return compactObject({
+            return pruneUndefined({
               path: m.path,
               name: m.name,
               specialUse: specialUseWord(m.path, m.specialUse),
@@ -411,7 +412,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
       if (args.unread !== undefined) base.seen = !args.unread;
       if (args.flagged !== undefined) base.flagged = args.flagged;
 
-      const criteria = compactObject({
+      const criteria = pruneUndefined({
         from: args.from,
         to: args.to,
         subject: args.subject,
@@ -806,7 +807,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
         ...(references.length ? { references } : {}),
       };
       const labels = (list: Recipient[]): string[] => list.map(recipientLabel);
-      const preview = compactObject({
+      const preview = pruneUndefined({
         from: account.address,
         to: labels(to),
         cc: cc.length ? labels(cc) : undefined,
@@ -817,7 +818,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
         bodyChars: text.length,
         format: markdown ? 'markdown' : undefined,
         inReplyTo: original
-          ? compactObject({
+          ? pruneUndefined({
               mailbox: original.mailbox,
               uid: original.uid,
               subject: original.subject,
@@ -879,7 +880,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
             const sentPath = await resolveMailbox(client, 'sent');
             const appended = await client.append(sentPath, built.sentCopy, ['\\Seen'], built.date);
             if (appended) {
-              saved = compactObject({ mailbox: sentPath, uid: appended.uid }) as { mailbox: string; uid?: number };
+              saved = pruneUndefined({ mailbox: sentPath, uid: appended.uid }) as { mailbox: string; uid?: number };
             } else {
               warnings.push(`The message was sent, but iCloud did not save the copy to "${sentPath}"${serverSaid(session.lastServerText())}.`);
             }
@@ -913,7 +914,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
       }
 
       return jsonResponse(
-        compactObject({
+        pruneUndefined({
           sent: true,
           verified: true,
           messageId: built.messageId,
@@ -927,7 +928,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
           savedToSent: saved !== undefined,
           sentMailbox: saved?.mailbox,
           sentUid: saved?.uid,
-          repliedTo: original ? compactObject({ mailbox: original.mailbox, uid: original.uid, markedAnswered: answered }) : undefined,
+          repliedTo: original ? pruneUndefined({ mailbox: original.mailbox, uid: original.uid, markedAnswered: answered }) : undefined,
           warnings: warnings.length ? warnings : undefined,
         }),
       );
@@ -1025,10 +1026,10 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
             return { uid: u, seen: f.has('\\Seen'), flagged: f.has('\\Flagged') };
           });
           return jsonResponse(
-            compactObject({
+            pruneUndefined({
               mailbox: path,
               uidValidity,
-              requested: compactObject({ seen: args.seen, flagged: args.flagged }),
+              requested: pruneUndefined({ seen: args.seen, flagged: args.flagged }),
               changed: changed.size,
               alreadySet: targets.length - changed.size,
               notFound: notFound.length ? notFound : undefined,
@@ -1143,7 +1144,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
           }
           const uidMap = result.uidMap;
           return jsonResponse(
-            compactObject({
+            pruneUndefined({
               from: source,
               to: destination,
               moved: targets.length,
@@ -1152,7 +1153,7 @@ export function registerMailTools(server: McpServer, deps: MailDeps = {}): void 
               notFound: notFound.length ? notFound : undefined,
               verified,
               warnings: warnings.length ? warnings : undefined,
-              moves: targets.map((u) => compactObject({ uid: u, newUid: uidMap?.get(u) })),
+              moves: targets.map((u) => pruneUndefined({ uid: u, newUid: uidMap?.get(u) })),
             }),
           );
         } finally {
@@ -1212,7 +1213,7 @@ async function readOriginal(
       const date = toDate(email.date);
       const from = formatAddressList(email.from);
       const replyTo = distinctReplyTo(email.replyTo, email.from);
-      return compactObject({
+      return pruneUndefined({
         mailbox: path,
         uid: ref.uid,
         uidValidity,

@@ -1,5 +1,4 @@
-import { readEnvVar, type EnvSource } from '@chrischall/mcp-utils';
-import { compactObject } from '../tools/_shared.js';
+import { asBoolean, asNumber, type EnvSource, pruneUndefined, readEnvVar } from '@chrischall/mcp-utils';
 import { formatDateOnly, putInstant, ymdInZone } from '../time.js';
 
 /**
@@ -108,16 +107,8 @@ export function roundTo(value: number, digits: number): number {
   return r === 0 ? 0 : r;
 }
 
-function num(v: unknown): number | undefined {
-  return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
-}
-
 function str(v: unknown): string | undefined {
   return typeof v === 'string' && v.length > 0 ? v : undefined;
-}
-
-function bool(v: unknown): boolean | undefined {
-  return typeof v === 'boolean' ? v : undefined;
 }
 
 export interface Converter {
@@ -135,7 +126,7 @@ const INHG_PER_MB = 0.02952998307;
 
 function convert(fn: (n: number) => number, digits: number): (v: unknown) => number | undefined {
   return (v) => {
-    const n = num(v);
+    const n = asNumber(v);
     return n === undefined ? undefined : roundTo(fn(n), digits);
   };
 }
@@ -163,7 +154,7 @@ export function converter(system: UnitSystem): Converter {
 
 /** A 0–1 fraction as a whole percentage. */
 export function percent(v: unknown): number | undefined {
-  const n = num(v);
+  const n = asNumber(v);
   return n === undefined ? undefined : roundTo(n * 100, 0);
 }
 
@@ -171,7 +162,7 @@ const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', '
 
 /** 16-point compass name for a bearing in degrees. */
 export function compassPoint(v: unknown): string | undefined {
-  const n = num(v);
+  const n = asNumber(v);
   if (n === undefined) return undefined;
   const normalized = ((n % 360) + 360) % 360;
   return COMPASS[Math.round(normalized / 22.5) % 16];
@@ -244,7 +235,7 @@ export interface ProjectContext {
 }
 
 function projectCurrent(cw: Record<string, unknown>, c: Converter, zone: string): Record<string, unknown> {
-  return compactObject({
+  return pruneUndefined({
     ...instantFields('asOf', cw.asOf, zone),
     condition: conditionText(cw.conditionCode),
     temperature: c.temperature(cw.temperature),
@@ -254,19 +245,19 @@ function projectCurrent(cw: Record<string, unknown>, c: Converter, zone: string)
     cloudCover: percent(cw.cloudCover),
     windSpeed: c.speed(cw.windSpeed),
     windGust: c.speed(cw.windGust),
-    windDirection: num(cw.windDirection),
+    windDirection: asNumber(cw.windDirection),
     windFrom: compassPoint(cw.windDirection),
-    uvIndex: num(cw.uvIndex),
+    uvIndex: asNumber(cw.uvIndex),
     visibility: c.distance(cw.visibility),
     pressure: c.pressure(cw.pressure),
     pressureTrend: str(cw.pressureTrend),
     precipitationIntensity: c.intensity(cw.precipitationIntensity),
-    daylight: bool(cw.daylight),
+    daylight: asBoolean(cw.daylight),
   });
 }
 
 function projectHour(h: Record<string, unknown>, c: Converter, zone: string): Record<string, unknown> {
-  return compactObject({
+  return pruneUndefined({
     ...instantFields('time', h.forecastStart, zone),
     condition: conditionText(h.conditionCode),
     temperature: c.temperature(h.temperature),
@@ -291,7 +282,7 @@ function projectDay(d: Record<string, unknown>, c: Converter, zone: string): Rec
       ? new Date((start.getTime() + end.getTime()) / 2)
       : start;
   const date = anchor === undefined ? undefined : ymdInZone(anchor, zone);
-  return compactObject({
+  return pruneUndefined({
     date,
     dateDisplay: date === undefined ? undefined : formatDateOnly(date),
     condition: conditionText(d.conditionCode),
@@ -303,14 +294,14 @@ function projectDay(d: Record<string, unknown>, c: Converter, zone: string): Rec
     snowfallAmount: c.amount(d.snowfallAmount),
     ...instantFields('sunrise', d.sunrise, zone),
     ...instantFields('sunset', d.sunset, zone),
-    uvIndexMax: num(d.maxUvIndex),
+    uvIndexMax: asNumber(d.maxUvIndex),
   });
 }
 
 function projectNextHour(nh: Record<string, unknown>, c: Converter, zone: string): Record<string, unknown> {
   const periods = arr(nh.summary, 'forecastNextHour.summary').map((p, i) => {
     const period = obj(p, `forecastNextHour.summary[${i}]`);
-    return compactObject({
+    return pruneUndefined({
       ...instantFields('start', period.startTime, zone),
       ...instantFields('end', period.endTime, zone),
       precipitationType: str(period.condition),
@@ -331,7 +322,7 @@ function projectNextHour(nh: Record<string, unknown>, c: Converter, zone: string
  */
 export function projectAlertSummary(a: Record<string, unknown>, zone: string): Record<string, unknown> {
   const responses = Array.isArray(a.responses) ? a.responses.filter((r): r is string => typeof r === 'string') : undefined;
-  return compactObject({
+  return pruneUndefined({
     id: str(a.id),
     description: a.description,
     severity: str(a.severity),
@@ -350,7 +341,7 @@ export function projectAlertSummary(a: Record<string, unknown>, zone: string): R
 
 function projectAlerts(wa: Record<string, unknown>, zone: string): Record<string, unknown> {
   const alerts = arr(wa.alerts, 'weatherAlerts.alerts').map((a, i) => projectAlertSummary(obj(a, `weatherAlerts.alerts[${i}]`), zone));
-  return compactObject({ returned: alerts.length, detailsUrl: str(wa.detailsUrl), alerts });
+  return pruneUndefined({ returned: alerts.length, detailsUrl: str(wa.detailsUrl), alerts });
 }
 
 export interface CompactWeather {

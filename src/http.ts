@@ -1,4 +1,4 @@
-import { parseRetryAfterMs, withAmbientCancellation } from '@chrischall/mcp-utils';
+import { cancellableSleep, parseRetryAfterMs, withAmbientCancellation } from '@chrischall/mcp-utils';
 import { getRequestTimeoutMs, isDebugLog, type ServiceName } from './config.js';
 import {
   AppleToolError,
@@ -168,10 +168,19 @@ const CREDENTIAL_HEADER_RE = /^(authorization|proxy-authorization|cookie|music-u
 const IDEMPOTENT_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'PROPFIND', 'REPORT']);
 const RETRYABLE_READ_STATUSES = new Set([502, 503, 504]);
 
-/** Test seam: the sleep used between retries. */
+/** Test seam: the sleep used between retries (raced against the caller's cancellation by cancellableSleep). */
 export let sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 export function setSleepForTests(fn: (ms: number) => Promise<void>): void {
   sleep = fn;
+}
+
+/**
+ * The wait before a retry, cut short when the caller cancels. A cancelled wait
+ * resolves rather than rejects: the request loop goes round once more and its
+ * own check reports the cancellation (definitive, since nothing was re-sent).
+ */
+function retryWait(ms: number): Promise<void> {
+  return cancellableSleep(ms, sleep).catch(() => {});
 }
 
 function debug(line: string): void {
@@ -367,12 +376,12 @@ export async function httpRequest<T = unknown>(req: HttpRequest): Promise<HttpRe
     if (!ok) {
       if (res.status === 429 && rateLimited < rateLimitRetries) {
         rateLimited += 1;
-        await sleep(parseRetryAfterMs(res.headers.get('retry-after'), { defaultMs: 2000, capMs: 10_000 }));
+        await retryWait(parseRetryAfterMs(res.headers.get('retry-after'), { defaultMs: 2000, capMs: 10_000 }));
         continue;
       }
       if (idempotent && RETRYABLE_READ_STATUSES.has(res.status) && !readRetried) {
         readRetried = true;
-        await sleep(1000);
+        await retryWait(1000);
         continue;
       }
       // The service mapping runs (it may have side effects, like latching a

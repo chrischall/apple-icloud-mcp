@@ -1,4 +1,4 @@
-import { parseLenient, projectOrRaw } from '@chrischall/mcp-utils';
+import { isRecord, parseLenient, projectOrRaw } from '@chrischall/mcp-utils';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { getDisplayTimeZone } from '../config.js';
@@ -8,7 +8,7 @@ import { MUSIC_ALIASES, familyMeta } from '../tools/hints.js';
 import { nextOf, requireData, type AppleDoc, type MusicClient } from './client.js';
 import { head, musicViewParam, notesField, storefrontParam, uniq, viewOf, withPositions } from './common.js';
 import { CATALOG_TYPES, assertCatalogId, type CatalogType } from './ids.js';
-import { LABEL, compactResource, isRecord, projectList, str, type AppleResource } from './project.js';
+import { LABEL, compactResource, projectList, str, type AppleResource } from './project.js';
 
 /**
  * Catalog tools: search, lookup and charts. They need only a developer token

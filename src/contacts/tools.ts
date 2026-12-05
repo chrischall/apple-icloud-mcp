@@ -1,3 +1,4 @@
+import { pruneUndefined } from '@chrischall/mcp-utils';
 import { randomUUID } from 'node:crypto';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
@@ -7,7 +8,7 @@ import { InvalidArgumentError, UnconfirmedWriteError, errorMessage } from '../er
 import { MAX_RESPONSE_BYTES } from '../http.js';
 import { formatDateOnly, parseDateInput, putInstant } from '../time.js';
 import { CONFIRM_NOTE, confirmTokenParam, confirmWrite, stateRevision } from '../tools/_confirm.js';
-import { ANNOTATIONS, compactObject, defineTool, jsonResponse, limitParam, offsetParam, pageInfo, pagedResponse } from '../tools/_shared.js';
+import { ANNOTATIONS, defineTool, jsonResponse, limitParam, offsetParam, pageInfo, pagedResponse } from '../tools/_shared.js';
 import { CONTACTS_ALIASES, familyMeta } from '../tools/hints.js';
 import {
   contactNotFound,
@@ -265,20 +266,20 @@ function membersOf(book: Book, groups: readonly CardEntry[]): CardEntry[] {
 
 function summaryRow(e: CardEntry): Record<string, unknown> {
   const v = e.view;
-  return compactObject({
+  return pruneUndefined({
     id: e.id,
     name: v.name,
     organization: v.organization,
     jobTitle: v.jobTitle,
-    emails: v.emails.map((x) => compactObject({ value: x.value, label: x.label })),
-    phones: v.phones.map((x) => compactObject({ value: x.value, label: x.label })),
+    emails: v.emails.map((x) => pruneUndefined({ value: x.value, label: x.label })),
+    phones: v.phones.map((x) => pruneUndefined({ value: x.value, label: x.label })),
   });
 }
 
 /** The full record of one contact, as `apple_contacts_get` and the write tools return it. */
 export function contactDetail(entry: CardEntry, zone: string, groups?: string[]): Record<string, unknown> {
   const v = entry.view;
-  const out: Record<string, unknown> = compactObject({
+  const out: Record<string, unknown> = pruneUndefined({
     id: entry.id,
     name: v.name,
     givenName: v.givenName,
@@ -728,7 +729,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
       const before = current.view;
       const after = readContact(card);
       const scalarFieldsChanged = (['name', ...SCALAR_KEYS] as const).filter((f) => before[f] !== after[f]);
-      const scalarChanges = scalarFieldsChanged.map((f) => compactObject({ field: f, before: before[f], after: after[f] }));
+      const scalarChanges = scalarFieldsChanged.map((f) => pruneUndefined({ field: f, before: before[f], after: after[f] }));
       const applied = outcomes.filter((o) => o.status === 'applied');
       const noops = outcomes.filter((o) => o.status === 'no-op');
       const zone = getDisplayTimeZone();
@@ -780,7 +781,7 @@ export function registerContactsTools(server: McpServer, deps: ContactsDeps = {}
       const current = await fetchCard(session, normalizeId(args.contactId), deps);
       refuseGroup(current);
       const { id, view: v } = current;
-      const preview = compactObject({
+      const preview = pruneUndefined({
         Contact: v.name,
         Organization: v.organization,
         'Job title': v.jobTitle,

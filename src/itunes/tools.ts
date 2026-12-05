@@ -1,12 +1,11 @@
 import type { McpServer } from '@modelcontextprotocol/server';
-import { projectOrRaw, resolveView, viewParam } from '@chrischall/mcp-utils';
+import { isRecord, projectOrRaw, pruneUndefined, resolveView, viewParam } from '@chrischall/mcp-utils';
 import { z } from 'zod';
 import { getDisplayTimeZone } from '../config.js';
 import { InvalidArgumentError } from '../errors.js';
 import { putInstant } from '../time.js';
 import {
   ANNOTATIONS,
-  compactObject,
   defineTool,
   jsonResponse,
   limitParam,
@@ -31,7 +30,7 @@ import {
   normalizeIsbn,
   resolveStorefront,
 } from './params.js';
-import { compactChartEntry, compactItunesRecord, isRecord, primaryId } from './project.js';
+import { compactChartEntry, compactItunesRecord, primaryId } from './project.js';
 
 /**
  * iTunes Search / Lookup and Apple's top charts — Apple's no-credential
@@ -202,7 +201,7 @@ export function registerItunesTools(server: McpServer, deps: ItunesDeps = {}): v
             'Narrow it with media, entity, attribute or more specific words.',
         );
       }
-      const query = compactObject({ term, media, entity: args.entity, attribute: args.attribute, country, explicit: args.explicit, lang: args.lang });
+      const query = pruneUndefined({ term, media, entity: args.entity, attribute: args.attribute, country, explicit: args.explicit, lang: args.lang });
       const results =
         view === 'full'
           ? slice
@@ -320,7 +319,7 @@ export function registerItunesTools(server: McpServer, deps: ItunesDeps = {}): v
       });
       const results = fetched.data.results;
       // Echoed in this tool's own argument names.
-      const query = compactObject({ [key === 'id' ? 'ids' : key]: key === 'id' ? values : values[0], entity, sort: args.sort, country });
+      const query = pruneUndefined({ [key === 'id' ? 'ids' : key]: key === 'id' ? values : values[0], entity, sort: args.sort, country });
       const project = (rs: unknown[]): unknown[] =>
         view === 'full'
           ? rs
@@ -459,7 +458,7 @@ export function registerItunesTools(server: McpServer, deps: ItunesDeps = {}): v
       }
       // The feed's own `updated` stamp is not reported: it is the time Apple generated the response (verified
       // live — it equals the request time), not when the chart last changed, so it would read as a false fact.
-      const facts: Record<string, unknown> = compactObject({
+      const facts: Record<string, unknown> = pruneUndefined({
         chart: args.chart,
         storefront,
         title: typeof feed.title === 'string' ? feed.title : undefined,

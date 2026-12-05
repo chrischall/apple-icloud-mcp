@@ -1,10 +1,10 @@
-import { parseLenient, projectOrRaw, resolveView, viewParam, type View } from '@chrischall/mcp-utils';
+import { isRecord, parseLenient, projectOrRaw, pruneUndefined, resolveView, type View, viewParam } from '@chrischall/mcp-utils';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { canonicalTimeZone, getDisplayTimeZone } from '../config.js';
 import { InvalidArgumentError, UpstreamError, errorMessage } from '../errors.js';
 import { addDaysYmd, startOfDay, ymdInZone, zoneOffsetMs } from '../time.js';
-import { ANNOTATIONS, compactObject, defineTool, jsonResponse } from '../tools/_shared.js';
+import { ANNOTATIONS, defineTool, jsonResponse } from '../tools/_shared.js';
 import { WEATHER_ALIASES, familyMeta } from '../tools/hints.js';
 import { defaultWeatherClient, type WeatherClient, type WeatherQuery } from './client.js';
 import {
@@ -113,10 +113,6 @@ export function zoneDistanceHours(zone: string, longitude: number, nowMs: number
 /** An instant as WeatherKit's query parameters expect it: UTC, whole seconds, `Z`. */
 export function apiInstant(ms: number): string {
   return new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
-}
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
 // ---------------------------------------------------------------------------
@@ -348,7 +344,7 @@ export function registerWeatherTools(server: McpServer, deps: WeatherDeps = {}):
           `Converted to ${units.system} units and rounded by this server from Apple Weather data; view "full" returns Apple's unmodified data.`,
         ),
         // Alerts before the long forecast lists, so a truncated read still reaches them.
-        ...compactObject({ current: compact.current, nextHour: compact.nextHour, alerts: compact.alerts, daily: compact.daily, hourly: compact.hourly }),
+        ...pruneUndefined({ current: compact.current, nextHour: compact.nextHour, alerts: compact.alerts, daily: compact.daily, hourly: compact.hourly }),
       });
     },
   });

@@ -1,10 +1,11 @@
+import { isRecord } from '@chrischall/mcp-utils';
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { AppleToolError, UnconfirmedWriteError, UpstreamError, errorMessage } from '../errors.js';
 import { jsonErrorResponse } from '../tools/_shared.js';
 import { requireData, type AppleDoc, type MusicClient, type MusicSession } from './client.js';
 import { ROOT_FOLDER_ID, type TrackRef } from './ids.js';
-import { attrs, catalogIdOf, isRecord, nameOf, resourceName, str, type AppleResource } from './project.js';
+import { attrs, catalogIdOf, nameOf, resourceName, str, type AppleResource } from './project.js';
 import { PLAYLIST_WRITE_TTL_MS, trackRevision } from './write-log.js';
 
 /**

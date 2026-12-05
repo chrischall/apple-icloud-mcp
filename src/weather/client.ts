@@ -1,3 +1,4 @@
+import { isRecord } from '@chrischall/mcp-utils';
 import { CredentialsRejectedError, UpstreamError } from '../errors.js';
 import { describeErrorBody, httpRequest, type QueryValue } from '../http.js';
 import { createWeatherTokenCache, resolveWeatherAuth, SERVICE_ID_VAR, type WeatherAuth, type WeatherTokenCache } from './auth.js';
@@ -56,15 +57,11 @@ export function formatCoordinate(value: number): string {
   return (Math.round(value * 1e4) / 1e4 + 0).toFixed(4);
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 /** WeatherKit's error body is `{"reason":"NOT_ENABLED"}`; return that reason when it looks like a code. */
 function upstreamReason(bodyText: string): string | undefined {
   try {
     const parsed = JSON.parse(bodyText) as unknown;
-    const reason = isPlainObject(parsed) ? parsed.reason : undefined;
+    const reason = isRecord(parsed) ? parsed.reason : undefined;
     return typeof reason === 'string' && /^[A-Z][A-Z0-9_ ]*$/.test(reason) ? reason : undefined;
   } catch {
     return undefined;
@@ -177,7 +174,7 @@ export function createWeatherClient(opts: WeatherClientOptions = {}): WeatherCli
         'GET /api/v1/weather',
         GENERIC_NOT_FOUND,
       );
-      if (!isPlainObject(data)) {
+      if (!isRecord(data)) {
         throw new UpstreamError('weather', 200, 'weather: GET /api/v1/weather returned no weather object.', {
           hint: 'Apple returned an empty or malformed answer. Retry shortly.',
         });
@@ -188,7 +185,7 @@ export function createWeatherClient(opts: WeatherClientOptions = {}): WeatherCli
     async getAlert(language, id) {
       const path = `/api/v1/weatherAlert/${encodeURIComponent(language)}/${encodeURIComponent(id)}`;
       const data = await get(path, {}, 'GET /api/v1/weatherAlert', ALERT_NOT_FOUND_HINT);
-      if (!isPlainObject(data)) {
+      if (!isRecord(data)) {
         throw new UpstreamError('weather', 200, 'weather: GET /api/v1/weatherAlert returned no alert object.', {
           hint: 'Apple returned an empty or malformed answer. Retry shortly.',
         });

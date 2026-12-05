@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { resolveView, viewParam, type View } from '@chrischall/mcp-utils';
+import { pruneUndefined, resolveView, type View, viewParam } from '@chrischall/mcp-utils';
 import type { McpServer, ServerContext } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { accessAllowed } from '../config.js';
@@ -7,7 +7,7 @@ import { AppleToolError, InvalidArgumentError, UnconfirmedWriteError, errorMessa
 import { ICALENDAR_CONTENT_TYPE, childUrl } from '../dav/client.js';
 import { formatInstant } from '../time.js';
 import { CONFIRM_NOTE, confirmTokenParam, confirmWrite, stateRevision } from '../tools/_confirm.js';
-import { ANNOTATIONS, compactObject, defineTool, jsonResponse, limitParam, offsetParam, pageInfo, pagedResponse } from '../tools/_shared.js';
+import { ANNOTATIONS, defineTool, jsonResponse, limitParam, offsetParam, pageInfo, pagedResponse } from '../tools/_shared.js';
 import { CALENDAR_ALIASES, familyMeta } from '../tools/hints.js';
 import {
   chooseTargetCalendar,
@@ -259,7 +259,7 @@ function floatingNote(zones: CallZones, occurrences: Iterable<Occurrence>): stri
 }
 
 function calendarJson(c: CalendarInfo): Record<string, unknown> {
-  return compactObject({
+  return pruneUndefined({
     id: c.id,
     name: c.name,
     color: c.color,
@@ -632,7 +632,7 @@ export function registerCalendarTools(server: McpServer, deps: CalendarDeps = {}
           { hint: 'Create it without attendees, or set APPLE_WRITE_MODE=all.' },
         );
       }
-      const input: CreateInput = compactObject({
+      const input: CreateInput = pruneUndefined({
         title: args.title,
         startDate: args.startDate,
         endDate: args.endDate,
@@ -676,7 +676,7 @@ export function registerCalendarTools(server: McpServer, deps: CalendarDeps = {}
           target: `calendar:${calendar.id}/new`,
           payload: { calendar: calendar.id, ...input },
           // Everything the invitation carries — notes and url included — so the person approving it sees what is sent.
-          preview: compactObject({
+          preview: pruneUndefined({
             ...invitationSummary(draft, zones),
             calendar: calendar.name,
             calendarShared: sharing,
@@ -770,7 +770,7 @@ export function registerCalendarTools(server: McpServer, deps: CalendarDeps = {}
           target: `event:${loaded.id.baseId}`,
           revision: loaded.resource.etag ?? stateRevision(loaded.resource.ics),
           payload: { ...args, confirmToken: undefined, span: plan.span },
-          preview: compactObject({
+          preview: pruneUndefined({
             event: plan.before.title,
             when: whenLabel(loaded.target, zones.zone),
             calendar: plan.move ? `${loaded.calendar.name} → ${plan.move.name}` : loaded.calendar.name,

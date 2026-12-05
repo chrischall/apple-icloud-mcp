@@ -1,3 +1,4 @@
+import { asNumber, isRecord } from '@chrischall/mcp-utils';
 import { formatDateOnly, putInstant, ymdInZone, zonedParts } from '../time.js';
 
 /**
@@ -25,16 +26,8 @@ const APPLE_STORE_ZONE = 'America/Los_Angeles';
 const ISO_INSTANT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
 const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-export function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
-}
-
 function str(v: unknown): string | undefined {
   return typeof v === 'string' && v.length > 0 ? v : undefined;
-}
-
-function num(v: unknown): number | undefined {
-  return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
 }
 
 /** Put a string field when present. */
@@ -44,13 +37,13 @@ function putStr(out: Record<string, unknown>, key: string, v: unknown): void {
 }
 
 function putNum(out: Record<string, unknown>, key: string, v: unknown): void {
-  const n = num(v);
+  const n = asNumber(v);
   if (n !== undefined) out[key] = n;
 }
 
 /** Ids are what a caller acts on, so one that drifted from number to string (or back) is kept as sent, never dropped. */
 function putId(out: Record<string, unknown>, key: string, v: unknown): void {
-  if (num(v) !== undefined || str(v) !== undefined) out[key] = v;
+  if (asNumber(v) !== undefined || str(v) !== undefined) out[key] = v;
 }
 
 /**
@@ -135,7 +128,7 @@ export function compactItunesRecord(r: unknown, zone: string): Record<string, un
   putStr(out, 'artistName', r.artistName);
   putAppleDate(out, 'releaseDate', r.releaseDate, zone, { storeDate: !INSTANT_TYPES.has(type) });
   // A podcast's trackTimeMillis is not a duration (The Daily: 4644).
-  const ms = type === 'podcast' ? undefined : num(r.trackTimeMillis);
+  const ms = type === 'podcast' ? undefined : asNumber(r.trackTimeMillis);
   if (ms !== undefined) {
     out.duration = formatDuration(ms);
     out.durationMs = ms;
