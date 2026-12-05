@@ -4,7 +4,7 @@
   "version": "0.5.0",
   "description": "Apple Music playlists and library, iCloud Calendar, Contacts and Mail, Apple Maps, WeatherKit and iTunes search for Claude via MCP — runs anywhere, no Mac required. Unofficial; not affiliated with Apple.",
   "author": {
-    "name": "Chris Chall"
+    "name": "Chris Hall"
   },
   "homepage": "https://github.com/chrischall/apple-icloud-mcp",
   "repository": "https://github.com/chrischall/apple-icloud-mcp",
