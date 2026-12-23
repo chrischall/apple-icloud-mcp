@@ -52,8 +52,8 @@ MPL-2.0 is a file-level license: it covers ical.js's own files and does not exte
 | @esbuild/win32-arm64 | 0.28.2 | MIT | — |
 | @esbuild/win32-ia32 | 0.28.2 | MIT | — |
 | @esbuild/win32-x64 | 0.28.2 | MIT | — |
-| @modelcontextprotocol/core | 2.5.0 | Apache-2.0 | https://github.com/modelcontextprotocol/typescript-sdk |
-| @modelcontextprotocol/server | 2.5.0 | Apache-2.0 | https://github.com/modelcontextprotocol/typescript-sdk |
+| @modelcontextprotocol/core | 2.6.0 | Apache-2.0 | https://github.com/modelcontextprotocol/typescript-sdk |
+| @modelcontextprotocol/server | 2.6.0 | Apache-2.0 | https://github.com/modelcontextprotocol/typescript-sdk |
 | @napi-rs/wasm-runtime | 1.2.6 | MIT | — |
 | @opentelemetry/api | 1.9.1 | Apache-2.0 | https://github.com/open-telemetry/opentelemetry-js |
 | @pinojs/redact | 0.4.0 | MIT | https://github.com/pinojs/redact |
@@ -98,7 +98,7 @@ MPL-2.0 is a file-level license: it covers ical.js's own files and does not exte
 | lightningcss-linux-x64-musl | 1.33.0 | MPL-2.0 | — |
 | lightningcss-win32-arm64-msvc | 1.33.0 | MPL-2.0 | — |
 | lightningcss-win32-x64-msvc | 1.33.0 | MPL-2.0 | — |
-| nodemailer | 10.6.7 | MIT-0 | https://github.com/nodemailer/nodemailer |
+| nodemailer | 11.1.0 | MIT-0 | https://github.com/nodemailer/nodemailer |
 | on-exit-leak-free | 2.1.2 | MIT | https://github.com/mcollina/on-exit-or-gc |
 | pino | 10.3.1 | MIT | https://github.com/pinojs/pino |
 | pino-abstract-transport | 3.0.0 | MIT | https://github.com/pinojs/pino-abstract-transport |
@@ -327,7 +327,7 @@ _An optional dependency that was not installed where this file was generated; se
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### @modelcontextprotocol/core@2.5.0
+### @modelcontextprotocol/core@2.6.0
 
 - License: Apache-2.0
 - Source: https://github.com/modelcontextprotocol/typescript-sdk
@@ -553,7 +553,7 @@ CC-BY-4.0. See https://creativecommons.org/licenses/by/4.0/legalcode for
 the full license text.
 ```
 
-### @modelcontextprotocol/server@2.5.0
+### @modelcontextprotocol/server@2.6.0
 
 - License: Apache-2.0
 - Source: https://github.com/modelcontextprotocol/typescript-sdk
@@ -2486,7 +2486,7 @@ _An optional dependency that was not installed where this file was generated; se
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### nodemailer@10.6.7
+### nodemailer@11.1.0
 
 - License: MIT-0
 - Source: https://github.com/nodemailer/nodemailer
