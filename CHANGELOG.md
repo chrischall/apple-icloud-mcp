@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.1](https://github.com/chrischall/apple-icloud-mcp/compare/v0.6.0...v0.6.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils to 3.17.1 ([#98](https://github.com/chrischall/apple-icloud-mcp/issues/98)) ([b704120](https://github.com/chrischall/apple-icloud-mcp/commit/b704120d11de13c03561824ff387fe2946701090))
+* **deps:** bump nodemailer to 11.1.0 and the MCP SDK to 2.6.0 ([#100](https://github.com/chrischall/apple-icloud-mcp/issues/100)) ([07d9bc2](https://github.com/chrischall/apple-icloud-mcp/commit/07d9bc214edea7d8621b4ae1113e38ee4919dd78))
+
 ## [0.6.0](https://github.com/chrischall/apple-icloud-mcp/compare/v0.5.0...v0.6.0) (2026-12-19)
 
 
