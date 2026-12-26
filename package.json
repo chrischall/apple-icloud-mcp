@@ -60,9 +60,9 @@
     "@xmldom/xmldom": "^0.9.12",
     "dotenv": "^18.0.10",
     "ical.js": "^2.2.1",
-    "imapflow": "^2.15.0",
+    "imapflow": "^2.15.2",
     "nodemailer": "^11.1.0",
-    "postal-mime": "^4.2.1",
+    "postal-mime": "^4.3.0",
     "timezones-ical-library": "^3.2.0",
     "zod": "^4.6.5"
   },
