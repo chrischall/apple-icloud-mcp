@@ -22,7 +22,7 @@ MPL-2.0 is a file-level license: it covers ical.js's own files and does not exte
 
 | Package | Version | License | Source |
 |---|---|---|---|
-| @chrischall/mcp-utils | 3.17.1 | MIT | https://github.com/chrischall/mcp-utils |
+| @chrischall/mcp-utils | 3.17.2 | MIT | https://github.com/chrischall/mcp-utils |
 | @emnapi/core | 2.0.0-beta.2 | MIT | — |
 | @emnapi/runtime | 2.0.0-beta.2 | MIT | — |
 | @emnapi/wasi-threads | 2.2.0 | MIT | — |
@@ -75,17 +75,17 @@ MPL-2.0 is a file-level license: it covers ical.js's own files and does not exte
 | @rolldown/binding-win32-x64-msvc | 1.2.19 | MIT | — |
 | @tybys/wasm-util | 0.10.5 | MIT | — |
 | @xmldom/xmldom | 0.9.12 | MIT | https://github.com/xmldom/xmldom |
-| @zone-eu/mailsplit | 5.4.31 | (MIT OR EUPL-1.1+) | https://github.com/zone-eu/mailsplit |
+| @zone-eu/mailsplit | 5.4.34 | (MIT OR EUPL-1.1+) | https://github.com/zone-eu/mailsplit |
 | atomic-sleep | 1.0.0 | MIT | https://github.com/davidmarkclements/atomic-sleep |
 | dotenv | 18.0.10 | BSD-2-Clause | https://github.com/motdotla/dotenv |
 | encoding-japanese | 2.5.0 | MIT | https://github.com/polygonplanet/encoding.js |
 | fsevents | 2.3.3 | MIT | https://github.com/fsevents/fsevents |
 | ical.js | 2.2.1 | MPL-2.0 | https://github.com/kewisch/ical.js |
-| iconv-lite | 0.7.3 | MIT | https://github.com/pillarjs/iconv-lite |
-| imapflow | 2.15.0 | MIT | https://github.com/postalsys/imapflow |
+| iconv-lite | 0.7.4 | MIT | https://github.com/pillarjs/iconv-lite |
+| imapflow | 2.15.3 | MIT | https://github.com/postalsys/imapflow |
 | ip-address | 10.7.6 | MIT | https://github.com/beaugunderson/ip-address |
 | libbase64 | 1.4.1 | MIT | https://github.com/nodemailer/libbase64 |
-| libmime | 5.6.5 | MIT | https://github.com/nodemailer/libmime |
+| libmime | 5.6.6 | MIT | https://github.com/nodemailer/libmime |
 | libqp | 3.0.2 | MIT | https://github.com/nodemailer/libqp |
 | lightningcss-android-arm64 | 1.33.0 | MPL-2.0 | — |
 | lightningcss-darwin-arm64 | 1.33.0 | MPL-2.0 | https://github.com/parcel-bundler/lightningcss |
@@ -98,12 +98,12 @@ MPL-2.0 is a file-level license: it covers ical.js's own files and does not exte
 | lightningcss-linux-x64-musl | 1.33.0 | MPL-2.0 | — |
 | lightningcss-win32-arm64-msvc | 1.33.0 | MPL-2.0 | — |
 | lightningcss-win32-x64-msvc | 1.33.0 | MPL-2.0 | — |
-| nodemailer | 11.1.0 | MIT-0 | https://github.com/nodemailer/nodemailer |
+| nodemailer | 11.4.1 | MIT-0 | https://github.com/nodemailer/nodemailer |
 | on-exit-leak-free | 2.1.2 | MIT | https://github.com/mcollina/on-exit-or-gc |
 | pino | 10.3.1 | MIT | https://github.com/pinojs/pino |
 | pino-abstract-transport | 3.0.0 | MIT | https://github.com/pinojs/pino-abstract-transport |
 | pino-std-serializers | 7.1.0 | MIT | https://github.com/pinojs/pino-std-serializers |
-| postal-mime | 4.2.1 | MIT-0 | https://github.com/postalsys/postal-mime |
+| postal-mime | 4.3.1 | MIT-0 | https://github.com/postalsys/postal-mime |
 | process-warning | 5.1.0 | MIT | https://github.com/fastify/process-warning |
 | quick-format-unescaped | 4.0.4 | MIT | https://github.com/davidmarkclements/quick-format |
 | real-require | 0.2.0 | MIT | https://github.com/pinojs/real-require |
@@ -121,7 +121,7 @@ MPL-2.0 is a file-level license: it covers ical.js's own files and does not exte
 
 ## License and notice texts
 
-### @chrischall/mcp-utils@3.17.1
+### @chrischall/mcp-utils@3.17.2
 
 - License: MIT
 - Source: https://github.com/chrischall/mcp-utils
@@ -1148,7 +1148,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### @zone-eu/mailsplit@5.4.31
+### @zone-eu/mailsplit@5.4.34
 
 - License: (MIT OR EUPL-1.1+)
 - Source: https://github.com/zone-eu/mailsplit
@@ -1871,7 +1871,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### iconv-lite@0.7.3
+### iconv-lite@0.7.4
 
 - License: MIT
 - Source: https://github.com/pillarjs/iconv-lite
@@ -1901,7 +1901,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### imapflow@2.15.0
+### imapflow@2.15.3
 
 - License: MIT
 - Source: https://github.com/postalsys/imapflow
@@ -1985,7 +1985,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### libmime@5.6.5
+### libmime@5.6.6
 
 - License: MIT
 - Source: https://github.com/nodemailer/libmime
@@ -2486,7 +2486,7 @@ _An optional dependency that was not installed where this file was generated; se
 
 _An optional dependency that was not installed where this file was generated; see its package on npm._
 
-### nodemailer@11.1.0
+### nodemailer@11.4.1
 
 - License: MIT-0
 - Source: https://github.com/nodemailer/nodemailer
@@ -2622,7 +2622,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### postal-mime@4.2.1
+### postal-mime@4.3.1
 
 - License: MIT-0
 - Source: https://github.com/postalsys/postal-mime
