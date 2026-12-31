@@ -55,14 +55,14 @@
     "skills:check": "mcp-utils-skill-sections --check"
   },
   "dependencies": {
-    "@chrischall/mcp-utils": "^3.17.1",
+    "@chrischall/mcp-utils": "^3.17.2",
     "@modelcontextprotocol/server": "^2.6.0",
     "@xmldom/xmldom": "^0.9.12",
     "dotenv": "^18.0.10",
     "ical.js": "^2.2.1",
-    "imapflow": "^2.15.2",
-    "nodemailer": "^11.1.0",
-    "postal-mime": "^4.3.0",
+    "imapflow": "^2.15.3",
+    "nodemailer": "^11.4.1",
+    "postal-mime": "^4.3.1",
     "timezones-ical-library": "^3.2.0",
     "zod": "^4.6.5"
   },
