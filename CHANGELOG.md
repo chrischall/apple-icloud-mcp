@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.2](https://github.com/chrischall/apple-icloud-mcp/compare/v0.6.1...v0.6.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils to 3.17.2 ([#104](https://github.com/chrischall/apple-icloud-mcp/issues/104)) ([68816fa](https://github.com/chrischall/apple-icloud-mcp/commit/68816fa9962f361b7fa2023900c2b338c1829849))
+* **deps:** bump the production-dependencies group with 2 updates ([#102](https://github.com/chrischall/apple-icloud-mcp/issues/102)) ([10650ff](https://github.com/chrischall/apple-icloud-mcp/commit/10650ff58254922d4aac9a949ea81779d6471c85))
+
 ## [0.6.1](https://github.com/chrischall/apple-icloud-mcp/compare/v0.6.0...v0.6.1) (2026-12-23)
 
 
